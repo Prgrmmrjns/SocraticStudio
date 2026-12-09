@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="1180" height="620" font-family="Helvetica Neue, Inter, Arial, -apple-system, sans-serif">
+  <rect width="1180" height="620" fill="#FFFFFF"/>
+  <rect x="44" y="34" width="6" height="44" rx="3" fill="#1E3A5F"/>
+  <text x="64.0" y="54.0" font-size="20" font-weight="700" fill="#0F172A" text-anchor="start">Figure 5 · Human–AI Collaboration Paradox &amp; ClinicalTrials.gov FDAAA Funnel (n = 24)</text>
+  <text x="64.0" y="76.0" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Controlled evaluations (RoB flagged) paired with 158 clinical interventional trials &amp; primary endpoint tiers</text>
+  <text x="1136.0" y="54.0" font-size="11" font-weight="600" fill="#1E3A5F" text-anchor="end">REVIEW 03 · CLINICAL LLMs</text>
+  <line x1="44" y1="96" x2="1136" y2="96" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="44.0" y="126.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">A · Controlled Evaluations: Clinician Alone vs. Clinician + LLM vs. Standalone LLM</text>
+  <text x="44.0" y="144.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="start">Vignette chat lags standalone ceilings (Goh 2024/2025, Masanneck), whereas structured aids lift top-k recall</text>
+  <circle cx="56.0" cy="164.0" r="5.0" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="66.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">Clinician Alone</text>
+  <circle cx="166.0" cy="164.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="176.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">Clinician + LLM</text>
+  <circle cx="282.0" cy="164.0" r="5.0" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="292.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">LLM (&gt;=Clin.)</text>
+  <circle cx="394.0" cy="164.0" r="5.0" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="404.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">LLM (&lt;Clin.)</text>
+  <text x="494.0" y="168.0" font-size="9.4" font-weight="700" fill="#B45309" text-anchor="start">[!] = High-RoB / Recall Risk</text>
+  <line x1="259.0" y1="182.0" x2="259.0" y2="492.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="259.0" y="508.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">30</text>
+  <line x1="315.9" y1="182.0" x2="315.9" y2="492.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="315.9" y="508.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">45</text>
+  <line x1="372.8" y1="182.0" x2="372.8" y2="492.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="372.8" y="508.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">60</text>
+  <line x1="429.7" y1="182.0" x2="429.7" y2="492.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="429.7" y="508.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">75</text>
+  <line x1="486.7" y1="182.0" x2="486.7" y2="492.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="486.7" y="508.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">90</text>
+  <line x1="524.6" y1="182.0" x2="524.6" y2="492.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="524.6" y="508.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">100</text>
+  <text x="388.0" y="518.0" font-size="8.5" font-weight="400" fill="#64748B" text-anchor="middle">Score (% Accuracy or MTS κ × 100)</text>
+  <text x="44.0" y="202.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Goh 2024 (Dx RCT, Median)</text>
+  <line x1="425.9" y1="198.0" x2="494.3" y2="198.0" stroke="#CBD5E1" stroke-width="2.6"/>
+  <circle cx="425.9" cy="198.0" r="5.2" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="433.5" cy="198.0" r="5.6" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="494.3" cy="198.0" r="5.4" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="546.0" y="202.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">P=0.60 vs +16 pp adj LLM alone</text>
+  <text x="44.0" y="238.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Goh 2025 (Mgmt RCT, Mean)</text>
+  <line x1="280.6" y1="234.0" x2="311.0" y2="234.0" stroke="#CBD5E1" stroke-width="2.6"/>
+  <circle cx="280.6" cy="234.0" r="5.2" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="308.3" cy="234.0" r="5.6" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="311.0" cy="234.0" r="5.4" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="546.0" y="238.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">P&lt;0.001 (+119s adj; 7.6% harm)</text>
+  <text x="44.0" y="274.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">McDuff 2025 (NEJM Top-10)</text>
+  <line x1="272.6" y1="270.0" x2="369.4" y2="270.0" stroke="#CBD5E1" stroke-width="2.6"/>
+  <circle cx="272.6" cy="270.0" r="5.2" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="341.3" cy="270.0" r="5.6" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="369.4" cy="270.0" r="5.4" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="546.0" y="274.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">AMIE &gt; Search 44.4% (P=0.03)</text>
+  <text x="44.0" y="310.0" font-size="9.8" font-weight="600" fill="#B45309" text-anchor="start">Li 2026 [!] (Ortho Interm.)</text>
+  <line x1="305.3" y1="306.0" x2="486.7" y2="306.0" stroke="#CBD5E1" stroke-width="2.6"/>
+  <circle cx="305.3" cy="306.0" r="5.2" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="406.2" cy="306.0" r="5.6" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="486.7" cy="306.0" r="5.4" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="546.0" y="310.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">+26.6 pp gain; same-day recall</text>
+  <text x="44.0" y="346.0" font-size="9.8" font-weight="600" fill="#B45309" text-anchor="start">Li 2026 [!] (Ortho Senior)</text>
+  <line x1="367.9" y1="342.0" x2="486.7" y2="342.0" stroke="#CBD5E1" stroke-width="2.6"/>
+  <circle cx="367.9" cy="342.0" r="5.2" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="461.2" cy="342.0" r="5.6" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="486.7" cy="342.0" r="5.4" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="546.0" y="346.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">+24.7 pp gain (QA 1/7)</text>
+  <text x="44.0" y="382.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Masanneck 2024 (MTS κ*100)</text>
+  <line x1="399.4" y1="378.0" x2="410.8" y2="378.0" stroke="#CBD5E1" stroke-width="2.6"/>
+  <circle cx="403.2" cy="378.0" r="5.2" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="410.8" cy="378.0" r="5.6" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="399.4" cy="378.0" r="5.4" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="546.0" y="382.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">P=0.97 vs 84 oracle union</text>
+  <text x="44.0" y="418.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Hager 2024 (MIMIC-CDM EHR)</text>
+  <line x1="353.5" y1="414.0" x2="477.2" y2="414.0" stroke="#CBD5E1" stroke-width="2.6"/>
+  <circle cx="477.2" cy="414.0" r="5.2" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="353.5" cy="414.0" r="5.4" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="546.0" y="418.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">Hosp 87.5–92.5% &gt;&gt; auto-LLM</text>
+  <text x="44.0" y="454.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Jin 2024 (NEJM Image Chall.)</text>
+  <line x1="454.8" y1="450.0" x2="506.4" y2="450.0" stroke="#CBD5E1" stroke-width="2.6"/>
+  <circle cx="506.4" cy="450.0" r="5.2" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="454.8" cy="450.0" r="5.4" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="546.0" y="454.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">Open MD vs GPT-4V (35.5% flaw)</text>
+  <rect x="44.0" y="526.0" width="680.0" height="62.0" rx="8" fill="#FDF2EE" stroke="#F5C2B3" stroke-width="1.0"/>
+  <text x="58.0" y="543.0" font-size="10.2" font-weight="700" fill="#D95F38" text-anchor="start">Safety, Abstention &amp; Rationale Realities Across Expanded Corpus (n = 24):</text>
+  <text x="58.0" y="559.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">• 0% unknown recall in 9/12 LLMs (Griot 2025); 98% adversarial disinformation (Yang 2026); 12% contraindic. meds (Perlis 2024).</text>
+  <text x="58.0" y="575.0" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">• 35.5% of GPT-4V's correct NEJM choices had flawed rationales (Jin 2024); 7.6% vs 7.5% severe harm (Goh 2025).</text>
+  <text x="746.0" y="126.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">B · ClinicalTrials.gov Transparency Funnel &amp; Endpoint Tiers</text>
+  <text x="746.0" y="144.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="start">FDAAA 801 12-month maturity benchmark (REST API v2, Dec 5, 2026)</text>
+  <text x="746.0" y="178.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Raw LLM Hits</text>
+  <rect x="878.0" y="167.0" width="165.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="878.0" y="167.0" width="165.0" height="16.0" rx="4" fill="#94A3B8" stroke="none" stroke-width="1.0"/>
+  <text x="1140.0" y="179.0" font-size="9.8" font-weight="700" fill="#94A3B8" text-anchor="end">318</text>
+  <text x="746.0" y="216.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Clinical Interventional</text>
+  <rect x="878.0" y="205.0" width="165.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="878.0" y="205.0" width="82.0" height="16.0" rx="4" fill="#1E3A5F" stroke="none" stroke-width="1.0"/>
+  <text x="1140.0" y="217.0" font-size="9.8" font-weight="700" fill="#1E3A5F" text-anchor="end">158</text>
+  <text x="746.0" y="254.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Completed Trials</text>
+  <rect x="878.0" y="243.0" width="165.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="878.0" y="243.0" width="34.2" height="16.0" rx="4" fill="#1D4ED8" stroke="none" stroke-width="1.0"/>
+  <text x="1140.0" y="255.0" font-size="9.8" font-weight="700" fill="#1D4ED8" text-anchor="end">66</text>
+  <text x="746.0" y="292.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">FDAAA Mature (&gt;=12m)</text>
+  <rect x="878.0" y="281.0" width="165.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="878.0" y="281.0" width="17.1" height="16.0" rx="4" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="1140.0" y="293.0" font-size="9.8" font-weight="700" fill="#0D9488" text-anchor="end">33</text>
+  <text x="746.0" y="330.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Posted Public Results</text>
+  <rect x="878.0" y="319.0" width="165.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="878.0" y="319.0" width="4.0" height="16.0" rx="4" fill="#D95F38" stroke="none" stroke-width="1.0"/>
+  <text x="1140.0" y="331.0" font-size="9.8" font-weight="700" fill="#D95F38" text-anchor="end">2 (6.1% mature)</text>
+  <text x="746.0" y="378.0" font-size="11" font-weight="700" fill="#0F172A" text-anchor="start">Primary Outcome Tiers Across n = 158 Clinical Trials:</text>
+  <text x="746.0" y="407.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Diagnostic / Decision Quality</text>
+  <text x="1140.0" y="407.0" font-size="9.6" font-weight="700" fill="#1D4ED8" text-anchor="end">79 (50.0%)</text>
+  <rect x="746.0" y="412.0" width="394.0" height="11.0" rx="3" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="412.0" width="197.0" height="11.0" rx="3" fill="#1D4ED8" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="443.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Satisfaction / Feasibility / Other</text>
+  <text x="1140.0" y="443.0" font-size="9.6" font-weight="700" fill="#64748B" text-anchor="end">40 (25.3%)</text>
+  <rect x="746.0" y="448.0" width="394.0" height="11.0" rx="3" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="448.0" width="99.7" height="11.0" rx="3" fill="#64748B" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="479.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Workflow / Documentation Time</text>
+  <text x="1140.0" y="479.0" font-size="9.6" font-weight="700" fill="#0D9488" text-anchor="end">15 (9.5%)</text>
+  <rect x="746.0" y="484.0" width="394.0" height="11.0" rx="3" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="484.0" width="37.4" height="11.0" rx="3" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="515.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Hard Clinical Events / Uptake</text>
+  <text x="1140.0" y="515.0" font-size="9.6" font-weight="700" fill="#D95F38" text-anchor="end">13 (8.2%)</text>
+  <rect x="746.0" y="520.0" width="394.0" height="11.0" rx="3" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="520.0" width="32.4" height="11.0" rx="3" fill="#D95F38" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="551.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Patient-Reported Symptoms (PRO)</text>
+  <text x="1140.0" y="551.0" font-size="9.6" font-weight="700" fill="#7C3AED" text-anchor="end">11 (7.0%)</text>
+  <rect x="746.0" y="556.0" width="394.0" height="11.0" rx="3" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="556.0" width="27.4" height="11.0" rx="3" fill="#7C3AED" stroke="none" stroke-width="1.0"/>
+</svg>

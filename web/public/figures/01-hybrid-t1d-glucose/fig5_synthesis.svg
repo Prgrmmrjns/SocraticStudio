@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="1180" height="620" font-family="Helvetica Neue, Inter, Arial, -apple-system, sans-serif">
+  <rect width="1180" height="620" fill="#FFFFFF"/>
+  <rect x="44" y="34" width="6" height="44" rx="3" fill="#1E3A5F"/>
+  <text x="64.0" y="54.0" font-size="20" font-weight="700" fill="#0F172A" text-anchor="start">Figure 5 · Baseline-Stratified TIR Efficacy, Dropout Tail Risk, and Registry Gap (n = 24)</text>
+  <text x="64.0" y="76.0" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Human Time-in-Range (70–180 mg/dL) stratified by comparator arm vs. CGM-dropout tail TBR &amp; ClinicalTrials.gov</text>
+  <text x="1136.0" y="54.0" font-size="11" font-weight="600" fill="#1E3A5F" text-anchor="end">REVIEW 01 · T1D</text>
+  <line x1="44" y1="96" x2="1136" y2="96" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="44.0" y="126.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">A · Human Glycemic Time-in-Range (70–180 mg/dL) Stratified by Baseline Therapy</text>
+  <text x="44.0" y="144.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="start">Grouped strictly by active-AID vs SAP/Standard-Care/MDI comparator; deltas show trial-reported contrast</text>
+  <circle cx="56.0" cy="164.0" r="5.0" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="66.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">Comparator Arm</text>
+  <circle cx="178.0" cy="164.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="188.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">Hybrid Digital Twin / AID+ML</text>
+  <circle cx="366.0" cy="164.0" r="5.0" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="376.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">Commercial PID / MPC AID</text>
+  <circle cx="534.0" cy="164.0" r="5.0" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="544.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">ML-Bolus Ceiling Parity</text>
+  <line x1="278.0" y1="182.0" x2="278.0" y2="476.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="278.0" y="492.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle">40%</text>
+  <line x1="330.4" y1="182.0" x2="330.4" y2="476.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="330.4" y="492.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle">50%</text>
+  <line x1="382.7" y1="182.0" x2="382.7" y2="476.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="382.7" y="492.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle">60%</text>
+  <line x1="435.1" y1="182.0" x2="435.1" y2="476.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="435.1" y="492.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle">70%</text>
+  <line x1="487.5" y1="182.0" x2="487.5" y2="476.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="487.5" y="492.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle">80%</text>
+  <line x1="539.8" y1="182.0" x2="539.8" y2="476.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="539.8" y="492.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="middle">90%</text>
+  <text x="44.0" y="202.0" font-size="10.0" font-weight="600" fill="#0F172A" text-anchor="start">Kovatchev 2025 [vs AID] (Gr.A, N=72)</text>
+  <line x1="447.1" y1="198.0" x2="470.7" y2="198.0" stroke="#0D9488" stroke-width="2.8"/>
+  <circle cx="447.1" cy="198.0" r="5.0" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="470.7" cy="198.0" r="5.6" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="576.0" y="202.0" font-size="9.2" font-weight="600" fill="#0D9488" text-anchor="start">+4.5 pp (P&lt;0.01; diff -3.67%)</text>
+  <text x="44.0" y="237.0" font-size="10.0" font-weight="600" fill="#0F172A" text-anchor="start">Bergenstal 2021 [vs 670G] (FLAIR, N=113)</text>
+  <line x1="398.4" y1="233.0" x2="419.4" y2="233.0" stroke="#1D4ED8" stroke-width="2.8"/>
+  <circle cx="398.4" cy="233.0" r="5.0" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="419.4" cy="233.0" r="5.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="576.0" y="237.0" font-size="9.2" font-weight="600" fill="#1D4ED8" text-anchor="start">+4.0 pp (P&lt;0.001)</text>
+  <text x="44.0" y="272.0" font-size="10.0" font-weight="600" fill="#0F172A" text-anchor="start">NCT06728059 [vs AIDANET] (Pilot, N=19)</text>
+  <line x1="521.5" y1="268.0" x2="517.3" y2="268.0" stroke="#D95F38" stroke-width="2.8"/>
+  <circle cx="521.5" cy="268.0" r="5.0" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="517.3" cy="268.0" r="5.6" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="576.0" y="272.0" font-size="9.2" font-weight="600" fill="#D95F38" text-anchor="start">-0.8 pp ceiling parity</text>
+  <text x="44.0" y="307.0" font-size="10.0" font-weight="600" fill="#0F172A" text-anchor="start">Wadwa 2023 [vs SC] (NEJM 2–5y, N=102)</text>
+  <line x1="361.3" y1="303.0" x2="431.4" y2="303.0" stroke="#1D4ED8" stroke-width="2.8"/>
+  <circle cx="361.3" cy="303.0" r="5.0" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="431.4" cy="303.0" r="5.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="576.0" y="307.0" font-size="9.2" font-weight="600" fill="#1D4ED8" text-anchor="start">+12.4 pp adj (P&lt;0.001)</text>
+  <text x="44.0" y="342.0" font-size="10.0" font-weight="600" fill="#0F172A" text-anchor="start">Benhamou 2019 [vs SAP] (DBLG1, N=63)</text>
+  <line x1="379.6" y1="338.0" x2="427.2" y2="338.0" stroke="#1D4ED8" stroke-width="2.8"/>
+  <circle cx="379.6" cy="338.0" r="5.0" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="427.2" cy="338.0" r="5.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="576.0" y="342.0" font-size="9.2" font-weight="600" fill="#1D4ED8" text-anchor="start">+9.2 pp adj (P&lt;0.0001)</text>
+  <text x="44.0" y="377.0" font-size="10.0" font-weight="600" fill="#0F172A" text-anchor="start">Tauschmann 2018 [vs SAP] (CamAPS, N=86)</text>
+  <line x1="351.3" y1="373.0" x2="408.9" y2="373.0" stroke="#1D4ED8" stroke-width="2.8"/>
+  <circle cx="351.3" cy="373.0" r="5.0" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="408.9" cy="373.0" r="5.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="576.0" y="377.0" font-size="9.2" font-weight="600" fill="#1D4ED8" text-anchor="start">+10.8 pp adj (P&lt;0.0001)</text>
+  <text x="44.0" y="412.0" font-size="10.0" font-weight="600" fill="#0F172A" text-anchor="start">Breton 2021 [vs PLGS] (t:connect 1y, N=9,451)</text>
+  <line x1="401.6" y1="408.0" x2="453.9" y2="408.0" stroke="#1D4ED8" stroke-width="2.8"/>
+  <circle cx="401.6" cy="408.0" r="5.0" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="453.9" cy="408.0" r="5.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="576.0" y="412.0" font-size="9.2" font-weight="600" fill="#1D4ED8" text-anchor="start">+10.0 pp (+10.3% T1DM)</text>
+  <text x="44.0" y="447.0" font-size="10.0" font-weight="600" fill="#0F172A" text-anchor="start">NCT04235504 [vs MDI] (AHCL Reg.)</text>
+  <line x1="296.9" y1="443.0" x2="438.2" y2="443.0" stroke="#1D4ED8" stroke-width="2.8"/>
+  <circle cx="296.9" cy="443.0" r="5.0" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="438.2" cy="443.0" r="5.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="576.0" y="447.0" font-size="9.2" font-weight="600" fill="#1D4ED8" text-anchor="start">+27.0 pp raw vs MDI</text>
+  <rect x="44.0" y="512.0" width="672.0" height="74.0" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.0"/>
+  <text x="58.0" y="531.0" font-size="10.2" font-weight="700" fill="#1E3A5F" text-anchor="start">Prospective Safety &amp; Unannounced-Meal Nuances (TBR &lt;54 mg/dL, CV%, DKA/Faults):</text>
+  <text x="58.0" y="549.0" font-size="9.3" font-weight="400" fill="#475569" text-anchor="start">• Studia 2025 (4-wk RCT, N=28): +7% TIR (P&lt;0.001), RR 0.31 hypo; Tyler 2020 pilot: -43% overnight hypo &amp; -76% &lt;54 mg/dL.</text>
+  <text x="58.0" y="566.0" font-size="9.3" font-weight="400" fill="#475569" text-anchor="start">• Mosquera-Lopez 2023 (N=13): -10.8% 4h TAR (P=0.04) but 25.9m lag + manual confirm; hardware faults caused DKA (Wadwa/CamAPS).</text>
+  <text x="738.0" y="126.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">B · Paradigm Distribution (n = 24) &amp; Stress/Registry Gaps</text>
+  <text x="738.0" y="144.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="start">Verified primary paradigms vs. ClinicalTrials.gov comparator pool</text>
+  <text x="738.0" y="180.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Digital Twin / Simulator</text>
+  <rect x="916.0" y="168.0" width="200.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="916.0" y="168.0" width="200.0" height="16.0" rx="4" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="1128.0" y="180.0" font-size="10.5" font-weight="700" fill="#0D9488" text-anchor="start">9</text>
+  <text x="738.0" y="216.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Closed-Loop PID / MPC</text>
+  <rect x="916.0" y="204.0" width="200.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="916.0" y="204.0" width="133.3" height="16.0" rx="4" fill="#1D4ED8" stroke="none" stroke-width="1.0"/>
+  <text x="1128.0" y="216.0" font-size="10.5" font-weight="700" fill="#1D4ED8" text-anchor="start">6</text>
+  <text x="738.0" y="252.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Feature-Eng. Physiological</text>
+  <rect x="916.0" y="240.0" width="200.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="916.0" y="240.0" width="88.9" height="16.0" rx="4" fill="#1E3A5F" stroke="none" stroke-width="1.0"/>
+  <text x="1128.0" y="252.0" font-size="10.5" font-weight="700" fill="#1E3A5F" text-anchor="start">4</text>
+  <text x="738.0" y="288.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Physics-Informed Loss</text>
+  <rect x="916.0" y="276.0" width="200.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="916.0" y="276.0" width="44.4" height="16.0" rx="4" fill="#1E3A5F" stroke="none" stroke-width="1.0"/>
+  <text x="1128.0" y="288.0" font-size="10.5" font-weight="700" fill="#1E3A5F" text-anchor="start">2</text>
+  <text x="738.0" y="324.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Residual / Grey-Box</text>
+  <rect x="916.0" y="312.0" width="200.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="916.0" y="312.0" width="44.4" height="16.0" rx="4" fill="#1E3A5F" stroke="none" stroke-width="1.0"/>
+  <text x="1128.0" y="324.0" font-size="10.5" font-weight="700" fill="#1E3A5F" text-anchor="start">2</text>
+  <text x="738.0" y="360.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">Monotonic / Constrained</text>
+  <rect x="916.0" y="348.0" width="200.0" height="16.0" rx="4" fill="#F1F5F9" stroke="none" stroke-width="1.0"/>
+  <rect x="916.0" y="348.0" width="22.2" height="16.0" rx="4" fill="#1E3A5F" stroke="none" stroke-width="1.0"/>
+  <text x="1128.0" y="360.0" font-size="10.5" font-weight="700" fill="#1E3A5F" text-anchor="start">1</text>
+  <rect x="738.0" y="392.0" width="404.0" height="96.0" rx="8" fill="#FDF2EE" stroke="#F5C2B3" stroke-width="1.0"/>
+  <text x="752.0" y="412.0" font-size="10" font-weight="700" fill="#D95F38" text-anchor="start">VERIFIED OPERATIONAL &amp; LEAKAGE HAZARDS</text>
+  <text x="752.0" y="432.0" font-size="18" font-weight="700" fill="#D95F38" text-anchor="start">37.4% TBR</text>
+  <text x="860.0" y="430.0" font-size="9.5" font-weight="400" fill="#475569" text-anchor="start">Worst-k TBR under 5% CGM missingness (Zhou 2026;</text>
+  <text x="860.0" y="444.0" font-size="9.5" font-weight="400" fill="#475569" text-anchor="start">vs. 3.8% nominal TBR &amp; 11.0% worst-k without dropout)</text>
+  <text x="752.0" y="466.0" font-size="9.5" font-weight="400" fill="#475569" text-anchor="start">• Non-causal RTS Kalman leak: 5.89 vs 18.57 mg/dL (Rabby 2021)</text>
+  <text x="752.0" y="480.0" font-size="9.5" font-weight="400" fill="#475569" text-anchor="start">• 7/24 clinical RCTs (RoB 2) vs 17 modeling/registry (PROBAST+AI)</text>
+  <rect x="738.0" y="502.0" width="404.0" height="84.0" rx="8" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.0"/>
+  <text x="752.0" y="521.0" font-size="10" font-weight="700" fill="#0D9488" text-anchor="start">CLINICALTRIALS.GOV AUDIT (56 UNIQUE T1D TRIALS)</text>
+  <text x="752.0" y="540.0" font-size="10.6" font-weight="700" fill="#0F172A" text-anchor="start">7 Glycemic AI/ML (6 interv.)  vs.  50 Rule-Based HCL/DSS</text>
+  <text x="752.0" y="558.0" font-size="9.2" font-weight="400" fill="#475569" text-anchor="start">2/7 ML trials posted results (NCT06728059 &amp; overlap NCT04203823)</text>
+  <text x="752.0" y="573.0" font-size="9.0" font-weight="400" fill="#64748B" text-anchor="start">6 off-scope ocular/IBD hits purged from 13 raw ML registrations</text>
+</svg>

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Socratic Studio: Local-First Paper Reading, Synaptic Knowledge Graph, FSRS & Cross-Paper Synthesis for AI Agents"
+message: "If you use Socratic Studio in your research workflow, please cite it as below."
+type: software
+authors:
+  - family-names: Wolber
+    given-names: Jonas
+license: MIT
+repository-code: "https://github.com/Prgrmmrjns/SocraticStudio"
+keywords:
+  - research-workspace
+  - socratic-dialogue
+  - knowledge-graph
+  - synaptic-plasticity
+  - spaced-repetition
+  - fsrs
+  - synthesis-matrix
+  - mcp
+  - mcp-app

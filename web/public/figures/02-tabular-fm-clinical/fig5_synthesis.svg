@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="1180" height="620" font-family="Helvetica Neue, Inter, Arial, -apple-system, sans-serif">
+  <rect width="1180" height="620" fill="#FFFFFF"/>
+  <rect x="44" y="34" width="6" height="44" rx="3" fill="#1E3A5F"/>
+  <text x="64.0" y="54.0" font-size="20" font-weight="700" fill="#0F172A" text-anchor="start">Figure 5 · Foundation Model vs. Tuned Baseline Parity &amp; PROBAST+AI Audit (n = 24)</text>
+  <text x="64.0" y="76.0" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Head-to-head in-study AUROC comparisons (with &lt;=3/7 QA high-RoB badges) paired with PROBAST+AI compliance</text>
+  <text x="1136.0" y="54.0" font-size="11" font-weight="600" fill="#1E3A5F" text-anchor="end">REVIEW 02 · TABULAR &amp; EHR FM</text>
+  <line x1="44" y1="96" x2="1136" y2="96" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="44.0" y="126.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">A · In-Study Discrimination Parity (AUROC / AUC): Foundation Model vs. Tuned Comparator</text>
+  <text x="44.0" y="144.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="start">[High-RoB] flags &lt;=3/7 QA studies whose single-split wins drop out in our n=13 sensitivity analysis</text>
+  <circle cx="56.0" cy="164.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="66.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">Tabular / EHR FM (Wins)</text>
+  <circle cx="214.0" cy="164.0" r="5.0" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="224.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">FM Loses to Baseline</text>
+  <circle cx="362.0" cy="164.0" r="5.0" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="372.0" y="168.0" font-size="10" font-weight="400" fill="#475569" text-anchor="start">Tuned GBDT / LR</text>
+  <text x="494.0" y="168.0" font-size="9.5" font-weight="700" fill="#B45309" text-anchor="start">[!] = High-RoB / Anchor (&lt;=3/7 QA)</text>
+  <line x1="294.5" y1="180.0" x2="294.5" y2="496.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="294.5" y="511.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">0.70</text>
+  <line x1="335.6" y1="180.0" x2="335.6" y2="496.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="335.6" y="511.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">0.75</text>
+  <line x1="376.8" y1="180.0" x2="376.8" y2="496.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="376.8" y="511.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">0.80</text>
+  <line x1="418.0" y1="180.0" x2="418.0" y2="496.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="418.0" y="511.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">0.85</text>
+  <line x1="459.2" y1="180.0" x2="459.2" y2="496.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="459.2" y="511.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">0.90</text>
+  <line x1="500.4" y1="180.0" x2="500.4" y2="496.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="500.4" y="511.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">0.95</text>
+  <line x1="541.5" y1="180.0" x2="541.5" y2="496.0" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <text x="541.5" y="511.0" font-size="9.5" font-weight="400" fill="#64748B" text-anchor="middle">1.00</text>
+  <text x="44.0" y="198.0" font-size="9.8" font-weight="600" fill="#B45309" text-anchor="start">Hollmann 2025 [!] (AMLB Ref.)</text>
+  <line x1="491.3" y1="194.0" x2="394.9" y2="194.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="394.9" cy="194.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="491.3" cy="194.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="197.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">Norm AUC vs CatBoost 4h</text>
+  <text x="44.0" y="224.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Jiang 2023 (NYUTron Mort.)</text>
+  <line x1="499.5" y1="220.0" x2="438.6" y2="220.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="438.6" cy="220.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="499.5" cy="220.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="223.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">+7.43% vs XGB (derived ~0.875)</text>
+  <text x="44.0" y="250.0" font-size="9.8" font-weight="600" fill="#B45309" text-anchor="start">Tran 2024 [!] (PD Dem, n=242)</text>
+  <line x1="520.1" y1="246.0" x2="423.8" y2="246.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="423.8" cy="246.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="520.1" cy="246.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="249.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">LGBM-TabPFN vs XGB (no ext)</text>
+  <text x="44.0" y="276.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">sICH-TabPFN 2025 (Int, N=661)</text>
+  <line x1="498.7" y1="272.0" x2="502.8" y2="272.0" stroke="#D95F38" stroke-width="2.4"/>
+  <circle cx="502.8" cy="272.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="498.7" cy="272.0" r="5.0" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="275.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">Ext 0.955; &lt;10% cal. unstable</text>
+  <text x="44.0" y="302.0" font-size="9.8" font-weight="600" fill="#B45309" text-anchor="start">Li 2025 [!] (Breast LVI, n=276)</text>
+  <line x1="458.4" y1="298.0" x2="431.2" y2="298.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="431.2" cy="298.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="458.4" cy="298.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="301.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">Hybrid TabPFN vs clin (no ext)</text>
+  <text x="44.0" y="328.0" font-size="9.8" font-weight="600" fill="#B45309" text-anchor="start">FHP-TabPFN 2026 [!] (n=1,577)</text>
+  <line x1="407.3" y1="324.0" x2="371.1" y2="324.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="371.1" cy="324.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="407.3" cy="324.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="327.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">vs GBDT (5-fold CV only)</text>
+  <text x="44.0" y="354.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">CVA-TabPFN 2026 (Int, n=533)</text>
+  <line x1="511.9" y1="350.0" x2="450.9" y2="350.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="450.9" cy="350.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="511.9" cy="350.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="353.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">TabPFN leads internal</text>
+  <text x="44.0" y="380.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">CVA-TabPFN 2026 (Ext, n=78)</text>
+  <line x1="424.6" y1="376.0" x2="469.1" y2="376.0" stroke="#D95F38" stroke-width="2.4"/>
+  <circle cx="469.1" cy="376.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="424.6" cy="376.0" r="5.0" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="379.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">XGBoost wins external AUC</text>
+  <text x="44.0" y="406.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">CIN2+ 2026 (Colposc., n=982)</text>
+  <line x1="344.7" y1="402.0" x2="341.4" y2="402.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="341.4" cy="402.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="344.7" cy="402.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="405.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">No gain over L2-LR (P=0.554)</text>
+  <text x="44.0" y="432.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Guo 2024 (CLMBR-T MIMIC-IV)</text>
+  <line x1="416.4" y1="428.0" x2="382.6" y2="428.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="382.6" cy="428.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="416.4" cy="428.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="431.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">P=0.006; ECE 0.005 vs 0.015</text>
+  <text x="44.0" y="458.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">Lee 2025 (MEME MIMIC ICU)</text>
+  <line x1="434.5" y1="454.0" x2="454.2" y2="454.0" stroke="#D95F38" stroke-width="2.4"/>
+  <circle cx="454.2" cy="454.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="434.5" cy="454.0" r="5.0" fill="#D95F38" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="457.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">XGBoost beats MEME (ICU)</text>
+  <text x="44.0" y="484.0" font-size="9.8" font-weight="600" fill="#0F172A" text-anchor="start">EHR-FM 2026 (UKB 25 Tasks)</text>
+  <line x1="336.5" y1="480.0" x2="324.1" y2="480.0" stroke="#0D9488" stroke-width="2.4"/>
+  <circle cx="324.1" cy="480.0" r="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="336.5" cy="480.0" r="5.0" fill="#0D9488" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="483.5" font-size="9.0" font-weight="400" fill="#475569" text-anchor="start">Qwen3-LR vs CLMBR-T (16% map)</text>
+  <rect x="44.0" y="524.0" width="680.0" height="62.0" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.0"/>
+  <text x="58.0" y="542.0" font-size="10.2" font-weight="700" fill="#1E3A5F" text-anchor="start">Multi-Cohort Ceiling, Split Leakage &amp; Low-Prevalence Sensitivity:</text>
+  <text x="58.0" y="558.0" font-size="9.3" font-weight="400" fill="#475569" text-anchor="start">• Shaktah 2026 (12 tasks): TabPFN beat best tuned ML in only 16.7% of tasks (5.5x median runtime).</text>
+  <text x="58.0" y="574.0" font-size="9.3" font-weight="400" fill="#475569" text-anchor="start">• Duzyel 2026: patient-disjoint split drops F1 0.9807 -&gt; 0.5010; Cui 2026 surgical recall drops to 0.023 if prev &lt;20%.</text>
+  <text x="746.0" y="126.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">B · PROBAST+AI Compliance Across 24 Verified Studies</text>
+  <text x="746.0" y="144.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="start">Percentage Met (teal) / Partly Met (blue) / Not Met (coral)</text>
+  <text x="746.0" y="177.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">QA1 Participant Provenance</text>
+  <text x="1140.0" y="177.0" font-size="9.8" font-weight="700" fill="#0D9488" text-anchor="end">22/24 Met (92%)</text>
+  <rect x="746.0" y="183.0" width="394.0" height="12.0" rx="3" fill="#FDF2EE" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="183.0" width="394.0" height="12.0" rx="3" fill="#60A5FA" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="183.0" width="361.2" height="12.0" rx="3" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="219.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">QA2 Pre-Decision Time (No Leak)</text>
+  <text x="1140.0" y="219.0" font-size="9.8" font-weight="700" fill="#0D9488" text-anchor="end">12/24 Met (50%)</text>
+  <rect x="746.0" y="225.0" width="394.0" height="12.0" rx="3" fill="#FDF2EE" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="225.0" width="377.6" height="12.0" rx="3" fill="#60A5FA" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="225.0" width="197.0" height="12.0" rx="3" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="261.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">QA3 Tuned GBDT Comparator</text>
+  <text x="1140.0" y="261.0" font-size="9.8" font-weight="700" fill="#0D9488" text-anchor="end">15/24 Met (62%)</text>
+  <rect x="746.0" y="267.0" width="394.0" height="12.0" rx="3" fill="#FDF2EE" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="267.0" width="377.6" height="12.0" rx="3" fill="#60A5FA" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="267.0" width="246.2" height="12.0" rx="3" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="303.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">QA4 Calibration / Net Utility</text>
+  <text x="1140.0" y="303.0" font-size="9.8" font-weight="700" fill="#0D9488" text-anchor="end">10/24 Met (42%)</text>
+  <rect x="746.0" y="309.0" width="394.0" height="12.0" rx="3" fill="#FDF2EE" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="309.0" width="246.3" height="12.0" rx="3" fill="#60A5FA" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="309.0" width="164.2" height="12.0" rx="3" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="345.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">QA5 Sample / Feature Balance</text>
+  <text x="1140.0" y="345.0" font-size="9.8" font-weight="700" fill="#0D9488" text-anchor="end">15/24 Met (62%)</text>
+  <rect x="746.0" y="351.0" width="394.0" height="12.0" rx="3" fill="#FDF2EE" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="351.0" width="394.0" height="12.0" rx="3" fill="#60A5FA" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="351.0" width="246.2" height="12.0" rx="3" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="387.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">QA6 External / Shift Test</text>
+  <text x="1140.0" y="387.0" font-size="9.8" font-weight="700" fill="#0D9488" text-anchor="end">9/24 Met (38%)</text>
+  <rect x="746.0" y="393.0" width="394.0" height="12.0" rx="3" fill="#FDF2EE" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="393.0" width="295.5" height="12.0" rx="3" fill="#60A5FA" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="393.0" width="147.8" height="12.0" rx="3" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <text x="746.0" y="429.0" font-size="10" font-weight="600" fill="#0F172A" text-anchor="start">QA7 Open Code / Weights</text>
+  <text x="1140.0" y="429.0" font-size="9.8" font-weight="700" fill="#0D9488" text-anchor="end">10/24 Met (42%)</text>
+  <rect x="746.0" y="435.0" width="394.0" height="12.0" rx="3" fill="#FDF2EE" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="435.0" width="295.5" height="12.0" rx="3" fill="#60A5FA" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="435.0" width="164.2" height="12.0" rx="3" fill="#0D9488" stroke="none" stroke-width="1.0"/>
+  <rect x="746.0" y="476.0" width="394.0" height="110.0" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.0"/>
+  <text x="760.0" y="496.0" font-size="10" font-weight="700" fill="#1E3A5F" text-anchor="start">SENSITIVITY (n=13 &gt;=4/7 QA) &amp; REGISTRY AUDIT</text>
+  <text x="760.0" y="515.0" font-size="9.3" font-weight="400" fill="#475569" text-anchor="start">• 11/24 scored &lt;=3/7 QA; dropping removes 0.9888 UCI &amp; single-splits</text>
+  <text x="760.0" y="533.0" font-size="9.3" font-weight="400" fill="#475569" text-anchor="start">• 1/24 DCA (CVA 2026); 0/24 interventional net-benefit; 1 silent (NYUTron)</text>
+  <text x="760.0" y="551.0" font-size="9.3" font-weight="400" fill="#475569" text-anchor="start">• ClinicalTrials.gov: 0/7 literal 'foundation model' trials target tabular/EHR</text>
+  <text x="760.0" y="569.0" font-size="9.1" font-weight="400" fill="#64748B" text-anchor="start">  (only 1 observational TabPFN ICU study NCT07408661, N=1,137)</text>
+</svg>

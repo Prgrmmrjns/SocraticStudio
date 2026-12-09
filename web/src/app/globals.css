@@ -1,0 +1,364 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #fafaf8;
+  --bg-card: #ffffff;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --accent-navy: #1e3a5f;
+  --accent-blue: #1d4ed8;
+  --accent-teal: #0d9488;
+  --accent-coral: #d95f38;
+  --border-hairline: #e2e8f0;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Aligned transparent PDF.js v4 selectable text layer */
+.socratic-pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  text-align: initial;
+  opacity: 1;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 5;
+}
+
+.socratic-pdf-text-layer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.socratic-pdf-text-layer span.markedContent {
+  top: 0;
+  height: 0;
+}
+
+.socratic-pdf-text-layer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.socratic-pdf-text-layer ::selection {
+  background: rgba(13, 148, 136, 0.26);
+  color: transparent;
+}
+
+.socratic-pdf-text-layer br::selection {
+  background: transparent;
+}
+
+/* Warm Apple-editorial Markdown & KaTeX prose */
+.socratic-prose {
+  color: #334155;
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.socratic-prose.socratic-prose-compact {
+  font-size: 0.78125rem;
+  line-height: 1.62;
+}
+
+.socratic-prose > *:first-child {
+  margin-top: 0;
+}
+
+.socratic-prose > *:last-child {
+  margin-bottom: 0;
+}
+
+.socratic-prose h1,
+.socratic-prose h2,
+.socratic-prose h3,
+.socratic-prose h4 {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  color: #0f172a;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+}
+
+.socratic-prose h1 {
+  font-size: 1.55rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.socratic-prose h2 {
+  font-size: 1.22rem;
+  margin-top: 1.45rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.socratic-prose h3 {
+  font-size: 1.04rem;
+  margin-top: 1.2rem;
+  margin-bottom: 0.45rem;
+}
+
+.socratic-prose h4 {
+  font-size: 0.95rem;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.socratic-prose.socratic-prose-compact h1 {
+  font-size: 1.05rem;
+  margin-top: 0.95rem;
+  margin-bottom: 0.45rem;
+}
+
+.socratic-prose.socratic-prose-compact h2 {
+  font-size: 0.9375rem;
+  margin-top: 0.9rem;
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.15rem;
+}
+
+.socratic-prose.socratic-prose-compact h3 {
+  font-size: 0.84375rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.socratic-prose.socratic-prose-compact h4 {
+  font-size: 0.78125rem;
+  margin-top: 0.6rem;
+  margin-bottom: 0.2rem;
+}
+
+.socratic-prose p {
+  margin-top: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.socratic-prose.socratic-prose-compact p {
+  margin-top: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.socratic-prose strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.socratic-prose em {
+  color: #1e293b;
+}
+
+.socratic-prose ul,
+.socratic-prose ol {
+  margin-top: 0.55rem;
+  margin-bottom: 0.75rem;
+  padding-left: 1.35rem;
+}
+
+.socratic-prose ul {
+  list-style-type: disc;
+}
+
+.socratic-prose ol {
+  list-style-type: decimal;
+}
+
+.socratic-prose li {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.socratic-prose li > ul,
+.socratic-prose li > ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.socratic-prose li::marker {
+  color: #94a3b8;
+}
+
+.socratic-prose input[type="checkbox"] {
+  accent-color: #0d9488;
+  margin-right: 0.4rem;
+}
+
+.socratic-prose blockquote {
+  margin: 0.85rem 0;
+  padding: 0.6rem 0.95rem;
+  border-left: 3px solid #0d9488;
+  background: rgba(13, 148, 136, 0.045);
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: #334155;
+}
+
+.socratic-prose.socratic-prose-compact blockquote {
+  margin: 0.55rem 0;
+  padding: 0.45rem 0.7rem;
+}
+
+.socratic-prose blockquote > p:first-child {
+  margin-top: 0;
+}
+
+.socratic-prose blockquote > p:last-child {
+  margin-bottom: 0;
+}
+
+.socratic-prose code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+  background: #f1f5f9;
+  color: #1e3a5f;
+  padding: 0.12em 0.38em;
+  border-radius: 0.35rem;
+}
+
+.socratic-prose pre {
+  margin: 0.85rem 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  max-width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  line-height: 1.55;
+}
+
+.socratic-prose.socratic-prose-compact pre {
+  margin: 0.55rem 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.72rem;
+}
+
+.socratic-prose pre code {
+  background: transparent;
+  color: #0f172a;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.85em;
+}
+
+.socratic-prose hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.35rem 0;
+}
+
+.socratic-prose a:not(.socratic-wikilink) {
+  color: #1e3a5f;
+  text-decoration: underline;
+  text-decoration-color: rgba(30, 58, 95, 0.35);
+  text-underline-offset: 2px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.socratic-prose a:not(.socratic-wikilink):hover {
+  color: #0d9488;
+  text-decoration-color: #0d9488;
+}
+
+.socratic-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86em;
+}
+
+.socratic-prose th {
+  text-align: left;
+  font-weight: 600;
+  color: #0f172a;
+  background: #fafaf8;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.5rem 0.75rem;
+  white-space: nowrap;
+}
+
+.socratic-prose td {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.45rem 0.75rem;
+  vertical-align: top;
+}
+
+.socratic-prose tr:last-child td {
+  border-bottom: none;
+}
+
+.socratic-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  margin: 0.75rem 0;
+}
+
+.socratic-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.45rem 0.25rem;
+  margin: 0.85rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.socratic-prose .katex-display > .katex {
+  white-space: nowrap;
+}
+
+.socratic-prose .katex {
+  font-size: 1.03em;
+  color: #0f172a;
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  #printable-journal-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" font-family="Helvetica Neue, Inter, Arial, -apple-system, sans-serif">
+  <rect width="1240" height="560" fill="#FFFFFF"/>
+  <rect x="44" y="34" width="6" height="44" rx="3" fill="#1E3A5F"/>
+  <text x="64.0" y="54.0" font-size="20" font-weight="700" fill="#0F172A" text-anchor="start">Figure 2. Evidence Base Timeline &amp; Methodological Distribution</text>
+  <text x="64.0" y="76.0" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">N = 9 provenance-verified studies · Grouped by year and llm family</text>
+  <text x="1196.0" y="54.0" font-size="11" font-weight="600" fill="#1E3A5F" text-anchor="end">PUBLICATION &amp; METHOD LANDSCAPE</text>
+  <line x1="44" y1="96" x2="1196" y2="96" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="60.0" y="132.0" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">A. Publications by Year</text>
+  <line x1="80" y1="460" x2="560" y2="460" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="297.0" y="200.0" width="46.0" height="260.0" rx="4" fill="#1E3A5F"/>
+  <text x="320.0" y="192.0" font-size="12" font-weight="700" fill="#1E3A5F" text-anchor="middle">9</text>
+  <text x="320.0" y="480.0" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">2026</text>
+  <text x="630.0" y="132.0" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">B. Distribution by Llm Family</text>
+  <text x="870.0" y="181.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">GPT-4 / OpenAI</text>
+  <rect x="885" y="166" width="245" height="20" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="166" width="245.0" height="20" rx="4" fill="#1D4ED8"/>
+  <text x="1142.0" y="181.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">8 (89%)</text>
+  <text x="870.0" y="219.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">Open-Weights (Llama/DeepSeek/Qwen)</text>
+  <rect x="885" y="204" width="245" height="20" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="204" width="183.8" height="20" rx="4" fill="#1D4ED8"/>
+  <text x="1142.0" y="219.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">6 (67%)</text>
+  <text x="870.0" y="257.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">Claude / Anthropic</text>
+  <rect x="885" y="242" width="245" height="20" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="242" width="91.9" height="20" rx="4" fill="#1D4ED8"/>
+  <text x="1142.0" y="257.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">3 (33%)</text>
+  <text x="870.0" y="295.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">Domain-Tuned / RAG / Agentic</text>
+  <rect x="885" y="280" width="245" height="20" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="280" width="91.9" height="20" rx="4" fill="#1D4ED8"/>
+  <text x="1142.0" y="295.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">3 (33%)</text>
+  <text x="870.0" y="333.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">Gemini / PaLM</text>
+  <rect x="885" y="318" width="245" height="20" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="318" width="61.2" height="20" rx="4" fill="#1D4ED8"/>
+  <text x="1142.0" y="333.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">2 (22%)</text>
+  <text x="630.0" y="382.0" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">C. Evaluation Data</text>
+  <text x="870.0" y="418.0" font-size="11" font-weight="500" fill="#0F172A" text-anchor="end">Real EHR / Clinical Cohort</text>
+  <rect x="885" y="404" width="245" height="18" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="404" width="108.9" height="18" rx="4" fill="#0D9488"/>
+  <text x="1142.0" y="418.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">4</text>
+  <text x="870.0" y="450.0" font-size="11" font-weight="500" fill="#0F172A" text-anchor="end">Published Case Reports / Vignettes</text>
+  <rect x="885" y="436" width="245" height="18" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="436" width="54.4" height="18" rx="4" fill="#0D9488"/>
+  <text x="1142.0" y="450.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">2</text>
+  <text x="870.0" y="482.0" font-size="11" font-weight="500" fill="#0F172A" text-anchor="end">Prospective / Clinician Reader Study</text>
+  <rect x="885" y="468" width="245" height="18" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="468" width="54.4" height="18" rx="4" fill="#0D9488"/>
+  <text x="1142.0" y="482.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">2</text>
+  <text x="870.0" y="514.0" font-size="11" font-weight="500" fill="#0F172A" text-anchor="end">Benchmark Dataset (PUMCH/Phenopackets)</text>
+  <rect x="885" y="500" width="245" height="18" rx="4" fill="#F1F5F9"/>
+  <rect x="885" y="500" width="27.2" height="18" rx="4" fill="#0D9488"/>
+  <text x="1142.0" y="514.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">1</text>
+  <text x="60.0" y="538.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="start">Multi-label study tags may sum above N. Counts computed deterministically from extraction.json.</text>
+</svg>

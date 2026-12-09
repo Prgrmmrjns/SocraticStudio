@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 818" width="1240" height="818" font-family="Helvetica Neue, Inter, Arial, -apple-system, sans-serif">
+  <rect width="1240" height="818" fill="#FFFFFF"/>
+  <rect x="44" y="34" width="6" height="44" rx="3" fill="#1E3A5F"/>
+  <text x="64.0" y="54.0" font-size="20" font-weight="700" fill="#0F172A" text-anchor="start">Figure 4. Methodological Quality &amp; Risk-of-Bias Appraisal</text>
+  <text x="64.0" y="76.0" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">7-item provenance-audited rubric across N = 9 included studies</text>
+  <text x="1196.0" y="54.0" font-size="11" font-weight="600" fill="#1E3A5F" text-anchor="end">QUALITY &amp; BIAS AUDIT</text>
+  <line x1="44" y1="96" x2="1196" y2="96" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="60" y="114" width="14" height="14" rx="3" fill="#0D9488"/>
+  <text x="80.0" y="125.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">Met</text>
+  <rect x="170" y="114" width="14" height="14" rx="3" fill="#60A5FA"/>
+  <text x="190.0" y="125.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">Partly Met</text>
+  <rect x="280" y="114" width="14" height="14" rx="3" fill="#D95F38"/>
+  <text x="300.0" y="125.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">Not Met</text>
+  <rect x="390" y="114" width="14" height="14" rx="3" fill="#CBD5E1"/>
+  <text x="410.0" y="125.0" font-size="11" font-weight="600" fill="#475569" text-anchor="start">Unclear</text>
+  <text x="60.0" y="152.0" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">A. Criterion-Level Distribution (% of studies)</text>
+  <text x="444.0" y="187.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">QA1: Explicitly defined T1D cohort or simulator par…</text>
+  <rect x="460.0" y="172" width="586.7" height="22" fill="#0D9488"/>
+  <text x="753.3" y="187.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">89%</text>
+  <rect x="1046.7" y="172" width="73.3" height="22" fill="#60A5FA"/>
+  <text x="1083.3" y="187.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">11%</text>
+  <text x="1134.0" y="187.0" font-size="11" font-weight="600" fill="#64748B" text-anchor="start">8/9 Met</text>
+  <text x="444.0" y="225.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">QA2: Clear mathematical coupling of mechanistic and…</text>
+  <rect x="460.0" y="210" width="440.0" height="22" fill="#0D9488"/>
+  <text x="680.0" y="225.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">67%</text>
+  <rect x="900.0" y="210" width="220.0" height="22" fill="#60A5FA"/>
+  <text x="1010.0" y="225.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">33%</text>
+  <text x="1134.0" y="225.0" font-size="11" font-weight="600" fill="#64748B" text-anchor="start">6/9 Met</text>
+  <text x="444.0" y="263.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">QA3: Patient-level or temporal train/test split wit…</text>
+  <rect x="460.0" y="248" width="660.0" height="22" fill="#0D9488"/>
+  <text x="790.0" y="263.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">100%</text>
+  <text x="1134.0" y="263.0" font-size="11" font-weight="600" fill="#64748B" text-anchor="start">9/9 Met</text>
+  <text x="444.0" y="301.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">QA4: Comparison against pure-ML and/or pure-mechani…</text>
+  <rect x="460.0" y="286" width="586.7" height="22" fill="#0D9488"/>
+  <text x="753.3" y="301.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">89%</text>
+  <rect x="1046.7" y="286" width="73.3" height="22" fill="#60A5FA"/>
+  <text x="1083.3" y="301.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">11%</text>
+  <text x="1134.0" y="301.0" font-size="11" font-weight="600" fill="#64748B" text-anchor="start">8/9 Met</text>
+  <text x="444.0" y="339.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">QA5: External cohort or out-of-distribution validat…</text>
+  <rect x="460.0" y="324" width="293.3" height="22" fill="#0D9488"/>
+  <text x="606.7" y="339.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">44%</text>
+  <rect x="753.3" y="324" width="146.7" height="22" fill="#60A5FA"/>
+  <text x="826.7" y="339.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">22%</text>
+  <rect x="900.0" y="324" width="220.0" height="22" fill="#D95F38"/>
+  <text x="1010.0" y="339.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">33%</text>
+  <text x="1134.0" y="339.0" font-size="11" font-weight="600" fill="#64748B" text-anchor="start">4/9 Met</text>
+  <text x="444.0" y="377.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">QA6: Evaluation of physiological plausibility / hyp…</text>
+  <rect x="460.0" y="362" width="513.3" height="22" fill="#0D9488"/>
+  <text x="716.7" y="377.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">78%</text>
+  <rect x="973.3" y="362" width="146.7" height="22" fill="#60A5FA"/>
+  <text x="1046.7" y="377.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">22%</text>
+  <text x="1134.0" y="377.0" font-size="11" font-weight="600" fill="#64748B" text-anchor="start">7/9 Met</text>
+  <text x="444.0" y="415.0" font-size="12" font-weight="500" fill="#0F172A" text-anchor="end">QA7: Public code or reproducible dataset availabili…</text>
+  <rect x="460.0" y="400" width="220.0" height="22" fill="#0D9488"/>
+  <text x="570.0" y="415.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">33%</text>
+  <rect x="680.0" y="400" width="293.3" height="22" fill="#60A5FA"/>
+  <text x="826.7" y="415.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">44%</text>
+  <rect x="973.3" y="400" width="146.7" height="22" fill="#D95F38"/>
+  <text x="1046.7" y="415.0" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">22%</text>
+  <text x="1134.0" y="415.0" font-size="11" font-weight="600" fill="#64748B" text-anchor="start">3/9 Met</text>
+  <text x="60.0" y="488.0" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">B. Study-by-Criterion Audit Matrix</text>
+  <text x="389.3" y="510.0" font-size="11" font-weight="700" fill="#1E3A5F" text-anchor="middle">QA1</text>
+  <text x="507.9" y="510.0" font-size="11" font-weight="700" fill="#1E3A5F" text-anchor="middle">QA2</text>
+  <text x="626.4" y="510.0" font-size="11" font-weight="700" fill="#1E3A5F" text-anchor="middle">QA3</text>
+  <text x="745.0" y="510.0" font-size="11" font-weight="700" fill="#1E3A5F" text-anchor="middle">QA4</text>
+  <text x="863.6" y="510.0" font-size="11" font-weight="700" fill="#1E3A5F" text-anchor="middle">QA5</text>
+  <text x="982.1" y="510.0" font-size="11" font-weight="700" fill="#1E3A5F" text-anchor="middle">QA6</text>
+  <text x="1100.7" y="510.0" font-size="11" font-weight="700" fill="#1E3A5F" text-anchor="middle">QA7</text>
+  <text x="314.0" y="537.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">dt-safety-2026</text>
+  <circle cx="389.3" cy="533" r="7.5" fill="#0D9488"/>
+  <circle cx="507.9" cy="533" r="7.5" fill="#0D9488"/>
+  <circle cx="626.4" cy="533" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="533" r="7.5" fill="#0D9488"/>
+  <circle cx="863.6" cy="533" r="7.5" fill="#0D9488"/>
+  <circle cx="982.1" cy="533" r="7.5" fill="#0D9488"/>
+  <circle cx="1100.7" cy="533" r="7.5" fill="#0D9488"/>
+  <text x="314.0" y="563.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">nutrition-multihorizon-2026</text>
+  <circle cx="389.3" cy="559" r="7.5" fill="#0D9488"/>
+  <circle cx="507.9" cy="559" r="7.5" fill="#60A5FA"/>
+  <circle cx="626.4" cy="559" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="559" r="7.5" fill="#60A5FA"/>
+  <circle cx="863.6" cy="559" r="7.5" fill="#D95F38"/>
+  <circle cx="982.1" cy="559" r="7.5" fill="#60A5FA"/>
+  <circle cx="1100.7" cy="559" r="7.5" fill="#60A5FA"/>
+  <text x="314.0" y="589.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">tail-risk-mpc-2026</text>
+  <circle cx="389.3" cy="585" r="7.5" fill="#0D9488"/>
+  <circle cx="507.9" cy="585" r="7.5" fill="#0D9488"/>
+  <circle cx="626.4" cy="585" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="585" r="7.5" fill="#0D9488"/>
+  <circle cx="863.6" cy="585" r="7.5" fill="#60A5FA"/>
+  <circle cx="982.1" cy="585" r="7.5" fill="#0D9488"/>
+  <circle cx="1100.7" cy="585" r="7.5" fill="#60A5FA"/>
+  <text x="314.0" y="615.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">physioseq2seq-2026</text>
+  <circle cx="389.3" cy="611" r="7.5" fill="#0D9488"/>
+  <circle cx="507.9" cy="611" r="7.5" fill="#0D9488"/>
+  <circle cx="626.4" cy="611" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="611" r="7.5" fill="#0D9488"/>
+  <circle cx="863.6" cy="611" r="7.5" fill="#0D9488"/>
+  <circle cx="982.1" cy="611" r="7.5" fill="#60A5FA"/>
+  <circle cx="1100.7" cy="611" r="7.5" fill="#60A5FA"/>
+  <text x="314.0" y="641.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">pmb-nn-2026</text>
+  <circle cx="389.3" cy="637" r="7.5" fill="#0D9488"/>
+  <circle cx="507.9" cy="637" r="7.5" fill="#0D9488"/>
+  <circle cx="626.4" cy="637" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="637" r="7.5" fill="#0D9488"/>
+  <circle cx="863.6" cy="637" r="7.5" fill="#D95F38"/>
+  <circle cx="982.1" cy="637" r="7.5" fill="#0D9488"/>
+  <circle cx="1100.7" cy="637" r="7.5" fill="#60A5FA"/>
+  <text x="314.0" y="667.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">physio-twin-2026</text>
+  <circle cx="389.3" cy="663" r="7.5" fill="#0D9488"/>
+  <circle cx="507.9" cy="663" r="7.5" fill="#0D9488"/>
+  <circle cx="626.4" cy="663" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="663" r="7.5" fill="#0D9488"/>
+  <circle cx="863.6" cy="663" r="7.5" fill="#0D9488"/>
+  <circle cx="982.1" cy="663" r="7.5" fill="#0D9488"/>
+  <circle cx="1100.7" cy="663" r="7.5" fill="#0D9488"/>
+  <text x="314.0" y="693.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">glytwin-2025</text>
+  <circle cx="389.3" cy="689" r="7.5" fill="#0D9488"/>
+  <circle cx="507.9" cy="689" r="7.5" fill="#60A5FA"/>
+  <circle cx="626.4" cy="689" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="689" r="7.5" fill="#0D9488"/>
+  <circle cx="863.6" cy="689" r="7.5" fill="#60A5FA"/>
+  <circle cx="982.1" cy="689" r="7.5" fill="#0D9488"/>
+  <circle cx="1100.7" cy="689" r="7.5" fill="#0D9488"/>
+  <text x="314.0" y="719.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">studia-rct-2025</text>
+  <circle cx="389.3" cy="715" r="7.5" fill="#0D9488"/>
+  <circle cx="507.9" cy="715" r="7.5" fill="#60A5FA"/>
+  <circle cx="626.4" cy="715" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="715" r="7.5" fill="#0D9488"/>
+  <circle cx="863.6" cy="715" r="7.5" fill="#0D9488"/>
+  <circle cx="982.1" cy="715" r="7.5" fill="#0D9488"/>
+  <circle cx="1100.7" cy="715" r="7.5" fill="#D95F38"/>
+  <text x="314.0" y="745.0" font-size="11" font-weight="600" fill="#0F172A" text-anchor="end">insulin-wild-2020</text>
+  <circle cx="389.3" cy="741" r="7.5" fill="#60A5FA"/>
+  <circle cx="507.9" cy="741" r="7.5" fill="#0D9488"/>
+  <circle cx="626.4" cy="741" r="7.5" fill="#0D9488"/>
+  <circle cx="745.0" cy="741" r="7.5" fill="#0D9488"/>
+  <circle cx="863.6" cy="741" r="7.5" fill="#D95F38"/>
+  <circle cx="982.1" cy="741" r="7.5" fill="#0D9488"/>
+  <circle cx="1100.7" cy="741" r="7.5" fill="#D95F38"/>
+  <text x="60.0" y="796.0" font-size="10" font-weight="400" fill="#64748B" text-anchor="start">Every criterion score is locked to a verbatim full-text quote in quality_appraisal.json.</text>
+</svg>

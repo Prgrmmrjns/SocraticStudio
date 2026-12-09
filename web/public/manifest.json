@@ -1,0 +1,16 @@
+{
+  "name": "Home",
+  "short_name": "Home",
+  "description": "Personal research, reading, journal, body, and knowledge workspace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafaf8",
+  "theme_color": "#1e3a5f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
