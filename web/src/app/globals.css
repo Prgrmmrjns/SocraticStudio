@@ -38,6 +38,7 @@ body {
   line-height: 1;
   text-align: initial;
   opacity: 1;
+  mix-blend-mode: multiply;
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
   forced-color-adjust: none;
@@ -47,6 +48,7 @@ body {
 
 .socratic-pdf-text-layer :is(span, br) {
   color: transparent;
+  -webkit-text-fill-color: transparent;
   position: absolute;
   white-space: pre;
   cursor: text;
@@ -68,9 +70,12 @@ body {
   user-select: none;
 }
 
-.socratic-pdf-text-layer ::selection {
-  background: rgba(13, 148, 136, 0.26);
+.socratic-pdf-text-layer ::selection,
+.socratic-pdf-text-layer span::selection {
+  background: rgba(13, 148, 136, 0.24);
   color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
 }
 
 .socratic-pdf-text-layer br::selection {

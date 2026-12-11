@@ -70,6 +70,7 @@ from .fsrs import (
     review_flashcard,
 )
 from .plasticity import (
+    compute_synaptic_pulse,
     enrich_graph_with_plasticity,
     grade_to_delta,
     reinforce_edge,
@@ -79,7 +80,9 @@ from .quiz_store import delete_quiz_result, list_quiz_history, record_quiz_resul
 from .synthesis import build_and_write_synthesis_matrix, list_synthesis_clusters
 from .vault import (
     VaultCommitRequest,
+    append_paper_figure_quote,
     append_paper_quote,
+    resolve_paper_asset,
     apply_vault_commit,
     build_knowledge_graph,
     build_transfer_quiz_context,
@@ -130,6 +133,12 @@ class CropRequest(BaseModel):
 
 class PaperQuoteRequest(BaseModel):
     quote: str
+    page: int = Field(default=1, ge=1)
+    note: str = ""
+
+
+class PaperFigureQuoteRequest(BaseModel):
+    image_jpeg: str
     page: int = Field(default=1, ge=1)
     note: str = ""
 
@@ -248,6 +257,78 @@ def api_get_paper(slug: str) -> dict[str, Any]:
     return {"paper": paper.model_dump()}
 
 
+@app.post("/api/papers/{slug}/figure-quote")
+def api_append_paper_figure_quote(slug: str, req: PaperFigureQuoteRequest) -> dict[str, Any]:
+    settings = load_settings()
+    try:
+        res = append_paper_figure_quote(
+            settings.vault_path,
+            slug=slug,
+            image_jpeg_b64=req.image_jpeg,
+            page=req.page,
+            note=req.note,
+        )
+        try:
+            import re as _re
+            links = _re.findall(r"\[\[([^\]|#]+)", req.note or "")
+            if links:
+                graph = build_knowledge_graph(settings.vault_path)
+                label_to_id = {
+                    str(n.get("label") or "").lower(): str(n.get("id") or "")
+                    for n in graph.get("nodes") or []
+                }
+                for raw_l in links:
+                    nid = label_to_id.get(raw_l.strip().lower())
+                    if nid:
+                        reinforce_edge(f"paper:{slug}", nid, delta=0.08, reason="figure_quote_link", label=slug)
+        except Exception:
+            pass
+        try:
+            clean_note = (req.note or "").strip()
+            if clean_note.lower().startswith("**question:**"):
+                q_text = clean_note[len("**question:**") :].strip()
+                if q_text:
+                    paper_obj = get_paper(settings.vault_path, slug)
+                    c_labels = list(paper_obj.concepts[:4]) if paper_obj else []
+                    create_flashcard(
+                        front=q_text,
+                        back=f"> ![[{res.get('asset_name', '')}]] — *p. {req.page}*",
+                        source_slug=slug,
+                        concepts=c_labels,
+                        status="proposed",
+                    )
+        except Exception:
+            pass
+        return res
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/papers/assets/{filename}")
+def api_get_paper_asset(filename: str) -> Response:
+    settings = load_settings()
+    try:
+        path = resolve_paper_asset(settings.vault_path, filename)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    suffix = path.suffix.lower()
+    media_type = {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+        ".gif": "image/gif",
+        ".html": "text/html; charset=utf-8",
+    }.get(suffix, "application/octet-stream")
+    return Response(content=path.read_bytes(), media_type=media_type)
+
+
 @app.post("/api/papers/{slug}/quote")
 def api_append_paper_quote(slug: str, req: PaperQuoteRequest) -> dict[str, Any]:
     settings = load_settings()
@@ -272,7 +353,7 @@ def api_append_paper_quote(slug: str, req: PaperQuoteRequest) -> dict[str, Any]:
                 for raw_l in links:
                     nid = label_to_id.get(raw_l.strip().lower())
                     if nid:
-                        reinforce_edge(f"paper:{slug}", nid, delta=0.08)
+                        reinforce_edge(f"paper:{slug}", nid, delta=0.08, reason="quote_link", label=slug)
         except Exception:
             pass
         # Auto-propose a draft FSRS flashcard when saving a Question quote from PDF
@@ -313,7 +394,13 @@ async def api_update_paper_stage(slug: str, req: PaperStageRequest) -> dict[str,
         if res["stage"] == "done":
             try:
                 graph = build_knowledge_graph(settings.vault_path)
-                reinforce_subgraph_for_nodes({f"paper:{slug}"}, graph.get("edges") or [], delta=0.12)
+                reinforce_subgraph_for_nodes(
+                    {f"paper:{slug}"},
+                    graph.get("edges") or [],
+                    delta=0.12,
+                    reason="paper_done",
+                    label=slug,
+                )
             except Exception:
                 pass
             # Automatically refresh Synthesis Matrix for this paper's primary linked project(s)
@@ -356,7 +443,14 @@ def api_link_paper_concept(slug: str, req: PaperConceptLinkRequest) -> dict[str,
             create_note=req.create_note,
         )
         target_prefix = "proj" if req.kind == "project" else "concept"
-        reinforce_edge(f"paper:{slug}", f"{target_prefix}:{res['concept']}", delta=0.15, min_target=0.45)
+        reinforce_edge(
+            f"paper:{slug}",
+            f"{target_prefix}:{res['concept']}",
+            delta=0.15,
+            min_target=0.45,
+            reason="concept_link",
+            label=req.concept,
+        )
         return res
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -419,6 +513,8 @@ def api_record_quiz_result(req: QuizResultRequest) -> dict[str, Any]:
                 graph.get("edges") or [],
                 delta=delta,
                 grade=req.grade,
+                reason="quiz_result",
+                label=req.topic,
             )
     except Exception:
         pass
@@ -493,6 +589,8 @@ def api_review_flashcard(card_id: str, req: FlashcardReviewRequest) -> dict[str,
                 matched_ids,
                 graph.get("edges") or [],
                 delta=delta,
+                reason="fsrs_review",
+                label=str(card.get("source_slug") or "FSRS"),
             )
     except Exception:
         pass
@@ -710,10 +808,36 @@ def api_graph() -> dict[str, Any]:
     graph = build_knowledge_graph(settings.vault_path)
     quiz_hist = list_quiz_history()
     cards_data = list_flashcards()
-    return enrich_graph_with_plasticity(
+    enriched = enrich_graph_with_plasticity(
         graph,
         node_grades=quiz_hist.get("node_grades"),
         due_by_label=cards_data.get("due_by_label"),
+    )
+    papers = list_papers(settings.vault_path)
+    pulse = compute_synaptic_pulse(
+        enriched,
+        papers,
+        due_cards=int(cards_data.get("due_count", 0)),
+    )
+    return {**enriched, "pulse": pulse}
+
+
+@app.get("/api/pulse")
+def api_pulse() -> dict[str, Any]:
+    settings = load_settings()
+    graph = build_knowledge_graph(settings.vault_path)
+    quiz_hist = list_quiz_history()
+    cards_data = list_flashcards()
+    enriched = enrich_graph_with_plasticity(
+        graph,
+        node_grades=quiz_hist.get("node_grades"),
+        due_by_label=cards_data.get("due_by_label"),
+    )
+    papers = list_papers(settings.vault_path)
+    return compute_synaptic_pulse(
+        enriched,
+        papers,
+        due_cards=int(cards_data.get("due_count", 0)),
     )
 
 

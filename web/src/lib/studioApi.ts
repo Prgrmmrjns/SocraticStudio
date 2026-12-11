@@ -193,6 +193,49 @@ export interface GraphEdge {
   last_grade?: string | null;
 }
 
+export interface SynapticPulseNode {
+  id: string;
+  label: string;
+  kind?: string;
+  slug?: string;
+  avg_strength: number;
+  strength?: number;
+  decay_pct?: number;
+  reason?: string;
+}
+
+export interface SynapticPulseEvent {
+  ts: number;
+  reason: string;
+  label: string;
+  delta: number;
+  edges_touched: number;
+}
+
+export interface SynapticPulseResponse {
+  state: string;
+  tone: "teal" | "amber" | "slate" | string;
+  headline: string;
+  subtext: string;
+  cta_label: string;
+  cta_href: string;
+  reads_this_week: number;
+  concepts_linked_this_week: number;
+  edges_strengthened_7d: number;
+  net_strength_pct_7d: number;
+  decaying_edges_count: number;
+  decay_loss_pct: number;
+  strong_synapses_count: number;
+  reinforced_edges_count: number;
+  total_nodes: number;
+  total_edges: number;
+  due_cards: number;
+  days_since_last_activity: number;
+  hot_nodes: SynapticPulseNode[];
+  fading_nodes: SynapticPulseNode[];
+  recent_activity: SynapticPulseEvent[];
+}
+
 export interface GraphResponse {
   nodes: GraphNode[];
   edges: GraphEdge[];
@@ -202,6 +245,17 @@ export interface GraphResponse {
     papers: number;
     projects_and_chapters: number;
   };
+  pulse?: SynapticPulseResponse;
+}
+
+export async function fetchSynapticPulse(): Promise<SynapticPulseResponse | null> {
+  try {
+    const res = await fetch("/api/studio/pulse", { cache: "no-store" });
+    if (!res.ok) return null;
+    return res.json();
+  } catch {
+    return null;
+  }
 }
 
 export const BACKEND_WS_BASE =
@@ -758,6 +812,26 @@ export async function appendPaperQuote(
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || "Failed to append quote to note");
+  }
+  return res.json();
+}
+
+export async function appendPaperFigureQuote(
+  slug: string,
+  payload: { imageJpeg: string; page: number; note?: string },
+): Promise<{ ok: boolean; rel_path: string; asset_name: string; asset_rel: string; content: string }> {
+  const res = await fetch(`/api/studio/papers/${encodeURIComponent(slug)}/figure-quote`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      image_jpeg: payload.imageJpeg,
+      page: payload.page,
+      note: payload.note ?? "",
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to save figure to note");
   }
   return res.json();
 }

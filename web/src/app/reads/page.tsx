@@ -5,29 +5,25 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
   FileText,
   Loader2,
   Search,
-  Send,
-  Shuffle,
   SlidersHorizontal,
-  Sparkles,
   Tag,
   X,
 } from "lucide-react";
-import { useAntigravityBridge } from "@/lib/antigravityBridge";
+import {
+  SynapticPulseCard,
+  type ReadingDaySlot,
+} from "@/components/SynapticPulseCard";
 import {
   fetchGraph,
   fetchPapers,
-  fetchTransferContext,
+  fetchSynapticPulse,
   type GraphNode,
   type GraphResponse,
   type PaperSummary,
-  type TransferContextResponse,
+  type SynapticPulseResponse,
 } from "@/lib/studioApi";
 
 const TABS = [
@@ -72,25 +68,15 @@ function formatShortIsoDate(iso: string | null | undefined): string {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(dt);
 }
 
-interface ReadingDaySlot {
-  iso: string;
-  weekdayLetter: string;
-  fullLabel: string;
-  isToday: boolean;
-  count: number;
-  titles: string[];
-}
-
 function ReadsContent() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
   const projectParam = searchParams.get("project");
-  const { canSendDirect, sendToChat } = useAntigravityBridge();
 
   const [today, setToday] = useState<Date | null>(null);
   const [papers, setPapers] = useState<PaperSummary[]>([]);
   const [graph, setGraph] = useState<GraphResponse | null>(null);
-  const [transferContext, setTransferContext] = useState<TransferContextResponse | null>(null);
+  const [pulse, setPulse] = useState<SynapticPulseResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -108,22 +94,10 @@ function ReadsContent() {
     return "queue";
   });
 
-  const [sparksOpen, setSparksOpen] = useState(true);
-  const [sparkIndex, setSparkIndex] = useState(0);
-  const [sendingKey, setSendingKey] = useState<string | null>(null);
-  const [actionFeedback, setActionFeedback] = useState<{
-    key: string;
-    mode: "sent" | "copied";
-  } | null>(null);
-
-  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastReloadRef = useRef(0);
 
   useEffect(() => {
     setToday(new Date());
-    return () => {
-      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-    };
   }, []);
 
   useEffect(() => {
@@ -140,10 +114,10 @@ function ReadsContent() {
   const loadReads = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const [papersRes, transferRes, graphRes] = await Promise.allSettled([
+    const [papersRes, graphRes, pulseRes] = await Promise.allSettled([
       fetchPapers(),
-      fetchTransferContext("", 3),
       fetchGraph(),
+      fetchSynapticPulse(),
     ]);
 
     if (papersRes.status === "fulfilled") {
@@ -155,11 +129,14 @@ function ReadsContent() {
           : "Backend unreachable";
       setError(msg);
     }
-    if (transferRes.status === "fulfilled") {
-      setTransferContext(transferRes.value);
-    }
     if (graphRes.status === "fulfilled") {
       setGraph(graphRes.value);
+      if (graphRes.value.pulse && pulseRes.status !== "fulfilled") {
+        setPulse(graphRes.value.pulse);
+      }
+    }
+    if (pulseRes.status === "fulfilled") {
+      setPulse(pulseRes.value);
     }
     setLoading(false);
   }, []);
@@ -170,7 +147,6 @@ function ReadsContent() {
       const ts = Date.now();
       if (ts - lastReloadRef.current < 80) return;
       lastReloadRef.current = ts;
-      setSparkIndex(0);
       void loadReads();
     };
     window.addEventListener("home:workspace-changed", onChanged);
@@ -181,24 +157,13 @@ function ReadsContent() {
     };
   }, [loadReads]);
 
-  const triggerPrompt = useCallback(
-    async (key: string, text: string) => {
-      if (sendingKey) return;
-      setSendingKey(key);
-      try {
-        const mode = await sendToChat(text);
-        if (mode === "failed") return;
-        setActionFeedback({ key, mode });
-        if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-        feedbackTimerRef.current = setTimeout(() => {
-          setActionFeedback((prev) => (prev?.key === key ? null : prev));
-        }, 2500);
-      } finally {
-        setSendingKey((prev) => (prev === key ? null : prev));
-      }
-    },
-    [sendToChat, sendingKey],
-  );
+  const graphNodeById = useMemo(() => {
+    const map = new Map<string, GraphNode>();
+    for (const n of graph?.nodes ?? []) {
+      map.set(n.id, n);
+    }
+    return map;
+  }, [graph]);
 
   // Calm summary counts
   const readingCount = useMemo(
@@ -406,203 +371,32 @@ function ReadsContent() {
     tab,
   ]);
 
-  // Cross-Paper Transfer Quiz context
-  const transferPapers = useMemo(
-    () => (transferContext?.papers ?? []).slice(0, 3),
-    [transferContext],
-  );
-  const transferConcepts = useMemo(() => {
-    const shared = transferContext?.shared_concepts ?? [];
-    if (shared.length > 0) return shared.slice(0, 4);
-    const seen = new Set<string>();
-    const derived: string[] = [];
-    for (const tp of transferPapers) {
-      for (const c of tp.concepts) {
-        if (!seen.has(c)) {
-          seen.add(c);
-          derived.push(c);
-        }
-        if (derived.length >= 4) return derived;
-      }
-    }
-    return derived;
-  }, [transferContext, transferPapers]);
-
-  const transferQuizPrompt = useMemo(() => {
-    const titles = transferPapers.length
-      ? transferPapers.map((tp) => `"${tp.title}"`).join(", ")
-      : "my recent papers";
-    const concepts =
-      transferConcepts.length > 0
-        ? transferConcepts.join(", ")
-        : "shared mechanisms and tradeoffs";
-    return `Run a 3-minute Cross-Paper Transfer Quiz connecting ${titles} via home_get_transfer_quiz_context. Focus on shared mechanisms (${concepts}), ask one sharp transfer question at a time, and map the contrast in Home.`;
-  }, [transferPapers, transferConcepts]);
-
-  // Top 8 Graph Bridge Sparks (concepts & papers interleaved)
-  const bridgeSparks = useMemo<GraphNode[]>(() => {
-    if (!graph?.nodes.length) return [];
-    const candidates = graph.nodes.filter(
-      (n) =>
-        (n.kind === "concept" || n.kind === "paper") &&
-        ((n.degree ?? 0) > 0 || (n.bridge_score ?? 0) > 0),
-    );
-    const pool =
-      candidates.length > 0
-        ? candidates
-        : graph.nodes.filter((n) => n.kind === "concept" || n.kind === "paper");
-
-    const conceptsByDegree = pool
-      .filter((n) => n.kind === "concept")
-      .sort(
-        (a, b) =>
-          (b.degree ?? 0) - (a.degree ?? 0) ||
-          (b.bridge_score ?? 0) - (a.bridge_score ?? 0) ||
-          a.label.localeCompare(b.label),
-      );
-    const papersByBridge = pool
-      .filter((n) => n.kind === "paper")
-      .sort(
-        (a, b) =>
-          (b.bridge_score ?? 0) - (a.bridge_score ?? 0) ||
-          (b.degree ?? 0) - (a.degree ?? 0) ||
-          a.label.localeCompare(b.label),
-      );
-
-    const picked: GraphNode[] = [];
-    const pickedIds = new Set<string>();
-    let ci = 0;
-    let pi = 0;
-    while (picked.length < 8 && (ci < conceptsByDegree.length || pi < papersByBridge.length)) {
-      if (ci < conceptsByDegree.length && picked.length < 8) {
-        const c = conceptsByDegree[ci++];
-        if (!pickedIds.has(c.id)) {
-          picked.push(c);
-          pickedIds.add(c.id);
-        }
-      }
-      if (pi < papersByBridge.length && picked.length < 8) {
-        const p = papersByBridge[pi++];
-        if (!pickedIds.has(p.id)) {
-          picked.push(p);
-          pickedIds.add(p.id);
-        }
-      }
-    }
-    return picked;
-  }, [graph]);
-
-  const activeSpark =
-    bridgeSparks.length > 0 ? bridgeSparks[sparkIndex % bridgeSparks.length] : null;
-
-  const sparkNeighbors = useMemo(() => {
-    if (!activeSpark || !graph) return [];
-    const nodeById = new Map(graph.nodes.map((n) => [n.id, n]));
-    const names: string[] = [];
-    const seen = new Set<string>();
-    for (const edge of graph.edges) {
-      let otherId: string | null = null;
-      if (edge.source === activeSpark.id) otherId = edge.target;
-      else if (edge.target === activeSpark.id) otherId = edge.source;
-      if (!otherId || seen.has(otherId)) continue;
-      seen.add(otherId);
-      const other = nodeById.get(otherId);
-      if (other) names.push(other.label);
-      if (names.length >= 3) break;
-    }
-    return names;
-  }, [activeSpark, graph]);
-
-  const bridgeProbePrompt = useMemo(() => {
-    if (!activeSpark) return "";
-    const linkedHint = sparkNeighbors.length
-      ? ` (linked with ${sparkNeighbors.slice(0, 3).join(", ")})`
-      : "";
-    if (activeSpark.kind === "concept") {
-      return `Probe my understanding of "${activeSpark.label}" across its connected papers in Home${linkedHint}. Ask one sharp mechanism question at a time to surface hidden assumptions or tensions.`;
-    }
-    const slugPart = activeSpark.slug ? ` (${activeSpark.slug})` : "";
-    return `Probe how "${activeSpark.label}"${slugPart} bridges its connected concepts and research hubs in Home${linkedHint}. Ask one sharp synthesis question at a time.`;
-  }, [activeSpark, sparkNeighbors]);
-
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 overflow-x-hidden px-3.5 py-5 sm:px-6 sm:py-6">
-      {/* Header Row with Serene 7-Day Reading Strip */}
-      <header className="flex flex-col gap-3 border-b border-[#E2E8F0]/75 pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="font-serif-editorial text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-[28px]">
-            Reads
-          </h1>
-          <p className="mt-0.5 text-xs tabular-nums text-[#64748B] sm:text-[13px]">
-            {loading ? (
-              "Loading reading library…"
-            ) : (
-              <>
-                <span className="font-medium text-[#1D4ED8]">{readingCount} reading</span>
-                {" · "}
-                {queueCount} in queue
-                {" · "}
-                {doneCount} done
-              </>
-            )}
-          </p>
-        </div>
-
-        {/* Serene 7-Day Reading Strip — zero streak flames or scores */}
-        <div
-          className="inline-flex w-fit max-w-full shrink-0 items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
-          aria-label="Last 7 days reading activity"
-        >
-          <div className="flex items-center gap-2">
-            {weekSlots.length > 0
-              ? weekSlots.map((slot) => {
-                  const hasRead = slot.count > 0;
-                  const tooltip = hasRead
-                    ? `${slot.fullLabel} · ${slot.count} ${slot.count === 1 ? "paper" : "papers"} read${
-                        slot.titles.length > 0 ? `: ${slot.titles.slice(0, 2).join(", ")}` : ""
-                      }`
-                    : `${slot.fullLabel} · No reads logged`;
-                  return (
-                    <div
-                      key={slot.iso}
-                      title={tooltip}
-                      className="flex flex-col items-center gap-1"
-                    >
-                      <span
-                        className={`text-[9px] leading-none ${
-                          slot.isToday ? "font-semibold text-[#0F172A]" : "text-[#94A3B8]"
-                        }`}
-                      >
-                        {slot.weekdayLetter}
-                      </span>
-                      <span
-                        className={`h-2 w-2 rounded-full transition-colors ${
-                          hasRead
-                            ? slot.isToday
-                              ? "bg-[#0D9488] ring-2 ring-[#0D9488]/25"
-                              : "bg-[#0D9488]"
-                            : slot.isToday
-                              ? "bg-[#E2E8F0] ring-1 ring-[#CBD5E1]"
-                              : "bg-[#E2E8F0]"
-                        }`}
-                      />
-                    </div>
-                  );
-                })
-              : [0, 1, 2, 3, 4, 5, 6].map((i) => (
-                  <div key={i} className="flex flex-col items-center gap-1">
-                    <span className="h-2 w-2 rounded bg-[#F1F5F9]" />
-                    <span className="h-2 w-2 rounded-full bg-[#E2E8F0]" />
-                  </div>
-                ))}
+      {/* Header Row + Living Synaptic Pulse */}
+      <header className="space-y-4 border-b border-[#E2E8F0]/75 pb-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="font-serif-editorial text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-[28px]">
+              Reads
+            </h1>
+            <p className="mt-0.5 text-xs tabular-nums text-[#64748B] sm:text-[13px]">
+              {loading ? (
+                "Loading reading library…"
+              ) : (
+                <>
+                  <span className="font-medium text-[#1D4ED8]">{readingCount} reading</span>
+                  {" · "}
+                  {queueCount} in queue
+                  {" · "}
+                  {doneCount} done
+                </>
+              )}
+            </p>
           </div>
-
-          <span className="h-5 w-px bg-[#F1F5F9]" aria-hidden="true" />
-
-          <span className="whitespace-nowrap text-[11px] font-medium tabular-nums text-[#475569]">
-            {readThisWeek} read this week
-          </span>
         </div>
+
+        <SynapticPulseCard pulse={pulse} weekSlots={weekSlots} loading={loading} />
       </header>
 
       {/* Compact Apple-style Filter Controls */}
@@ -851,6 +645,7 @@ function ReadsContent() {
             <PaperCard
               key={p.slug}
               paper={p}
+              graphNode={graphNodeById.get(`paper:${p.slug}`)}
               showStatus={tab === "all" || p.status === "reading" || p.status === "socratic"}
               showReadDate={tab === "done"}
             />
@@ -884,14 +679,18 @@ export default function ReadsPage() {
 
 function PaperCard({
   paper,
+  graphNode,
   showStatus,
   showReadDate,
 }: {
   paper: PaperSummary;
+  graphNode?: GraphNode;
   showStatus: boolean;
   showReadDate: boolean;
 }) {
   const formattedReadDate = showReadDate ? formatShortIsoDate(paper.readDate) : "";
+  const dueCount = graphNode?.due_cards_count ?? 0;
+  const avgStrength = graphNode?.avg_strength ?? 0.3;
 
   return (
     <Link
@@ -946,15 +745,28 @@ function PaperCard({
       </p>
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-2">
-        <div className="flex min-w-0 flex-wrap gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {paper.projects.slice(0, 2).map((pr) => (
             <span
               key={pr}
-              className="max-w-[150px] truncate rounded-md bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-medium text-[#475569]"
+              className="max-w-[135px] truncate rounded-md bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-medium text-[#475569]"
             >
               {pr}
             </span>
           ))}
+          {dueCount > 0 ? (
+            <span className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-medium text-[#B45309]">
+              {dueCount} due
+            </span>
+          ) : avgStrength >= 0.55 ? (
+            <span className="rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2 py-0.5 text-[10px] font-medium text-[#0F766E]">
+              Strong synapse
+            </span>
+          ) : paper.status === "done" && avgStrength <= 0.28 ? (
+            <span className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-medium text-[#B45309]">
+              Cooling
+            </span>
+          ) : null}
         </div>
         <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#1E3A5F] opacity-75 group-hover:opacity-100">
           Open

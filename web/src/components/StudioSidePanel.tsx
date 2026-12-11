@@ -97,6 +97,26 @@ export function StudioSidePanel({
   const [linkingConcept, setLinkingConcept] = useState<string | null>(null);
   const [customConcept, setCustomConcept] = useState("");
   const [showGraphDrawer, setShowGraphDrawer] = useState(false);
+  const [showLocalGraph, setShowLocalGraph] = useState(true);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("socratic:show-local-graph");
+      if (saved === "0" || saved === "false") setShowLocalGraph(false);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+  const toggleLocalGraph = useCallback(() => {
+    setShowLocalGraph((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("socratic:show-local-graph", next ? "1" : "0");
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
   const [graphNodes, setGraphNodes] = useState<GraphNode[]>([]);
   const [graphEdges, setGraphEdges] = useState<GraphEdge[]>([]);
   const [previewConcept, setPreviewConcept] = useState<{
@@ -259,6 +279,61 @@ export function StudioSidePanel({
       active = false;
     };
   }, [paperRelPath, noteRefreshSeq]);
+
+  // Real-time external note sync (picks up Antigravity / Obsidian / Syncthing edits within 2s without clobbering local typing)
+  const noteSavingRef = useRef(false);
+  useEffect(() => {
+    noteSavingRef.current = noteSaving;
+  }, [noteSaving]);
+
+  useEffect(() => {
+    if (!paperRelPath) return;
+    let active = true;
+    let inFlight = false;
+
+    const syncExternal = async () => {
+      if (!active || inFlight) return;
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      if (noteSavingRef.current) return;
+      if (noteDraftRef.current !== noteTextRef.current) return;
+
+      inFlight = true;
+      try {
+        const res = await fetchMarkdownNote(paperRelPath);
+        if (!active) return;
+        const fresh = res.content ?? "";
+        // Re-check dirty/saving state after async fetch so we never clobber edits started mid-request
+        if (noteSavingRef.current || noteDraftRef.current !== noteTextRef.current) return;
+        if (fresh !== noteTextRef.current) {
+          setNoteText(fresh);
+          setNoteDraft(fresh);
+          void refreshGraphAndConcepts();
+        }
+      } catch {
+        // Ignore transient background sync errors
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      void syncExternal();
+    }, 2000);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") {
+        void syncExternal();
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  }, [paperRelPath, refreshGraphAndConcepts]);
 
   // Automatically load/refresh Local Graph & concept scan on mount or when entering Socratic Dialogue
   useEffect(() => {
@@ -474,49 +549,53 @@ export function StudioSidePanel({
         isDraggingVertical ? "select-none cursor-row-resize" : ""
       }`}
     >
-      {/* UPPER PANE: Live Local Graph (expands live during Note-taking & Socratic Dialogue) */}
-      <div
-        className={`min-h-[130px] shrink-0 basis-[var(--local-graph-h)] ${
-          isDraggingVertical ? "pointer-events-none" : ""
-        }`}
-      >
-        <LocalPaperGraph
-          slug={slug}
-          paperTitle={paperTitle}
-          nodes={graphNodes}
-          edges={graphEdges}
-          loading={scanningConcepts}
-          onSelectConceptNode={handleSelectLocalGraphNode}
-          onQuickAddConcept={(name) => handleConfirmConcept(name, "concept")}
-          onRefresh={() => void refreshGraphAndConcepts()}
-        />
-      </div>
+      {/* UPPER PANE: Live Local Graph (collapsible so Notes can use full height) */}
+      {showLocalGraph && (
+        <>
+          <div
+            className={`min-h-[130px] shrink-0 basis-[var(--local-graph-h)] ${
+              isDraggingVertical ? "pointer-events-none" : ""
+            }`}
+          >
+            <LocalPaperGraph
+              slug={slug}
+              paperTitle={paperTitle}
+              nodes={graphNodes}
+              edges={graphEdges}
+              loading={scanningConcepts}
+              onSelectConceptNode={handleSelectLocalGraphNode}
+              onQuickAddConcept={(name) => handleConfirmConcept(name, "concept")}
+              onRefresh={() => void refreshGraphAndConcepts()}
+            />
+          </div>
 
-      {/* Draggable Horizontal Splitter Bar between Upper Local Graph & Lower Notes */}
-      <div
-        role="separator"
-        aria-orientation="horizontal"
-        aria-label="Resize Local Graph and Notes"
-        title="Drag to resize · Double-click to reset"
-        onPointerDown={handleVerticalSplitDown}
-        onDoubleClick={() => {
-          setGraphHeightPct(34);
-          try {
-            window.localStorage.setItem("socratic:local-graph-pct", "34");
-          } catch {
-            // Ignore
-          }
-        }}
-        className="group flex h-2.5 shrink-0 cursor-row-resize items-center justify-center"
-      >
-        <div
-          className={`h-1 w-12 rounded-full transition-colors ${
-            isDraggingVertical
-              ? "bg-[#0D9488]"
-              : "bg-[#CBD5E1]/80 group-hover:bg-[#0D9488]"
-          }`}
-        />
-      </div>
+          {/* Draggable Horizontal Splitter Bar between Upper Local Graph & Lower Notes */}
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize Local Graph and Notes"
+            title="Drag to resize · Double-click to reset"
+            onPointerDown={handleVerticalSplitDown}
+            onDoubleClick={() => {
+              setGraphHeightPct(34);
+              try {
+                window.localStorage.setItem("socratic:local-graph-pct", "34");
+              } catch {
+                // Ignore
+              }
+            }}
+            className="group flex h-2.5 shrink-0 cursor-row-resize items-center justify-center"
+          >
+            <div
+              className={`h-1 w-12 rounded-full transition-colors ${
+                isDraggingVertical
+                  ? "bg-[#0D9488]"
+                  : "bg-[#CBD5E1]/80 group-hover:bg-[#0D9488]"
+              }`}
+            />
+          </div>
+        </>
+      )}
 
       {/* LOWER PANE: Unified Notes + Inline Visuals + Socratic Concept Confirmation */}
       <div
@@ -546,6 +625,20 @@ export function StudioSidePanel({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleLocalGraph}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                showLocalGraph
+                  ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0D9488]"
+                  : "border-[#E2E8F0] bg-[#FAFAF8] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]"
+              }`}
+              title={showLocalGraph ? "Hide Local Graph" : "Show Local Graph"}
+            >
+              <Network className="h-3 w-3" />
+              <span>{showLocalGraph ? "Hide Graph" : "Graph"}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -854,6 +947,7 @@ export function StudioSidePanel({
               compact
               showFrontmatter={false}
               onNavigateWikilink={handleNavigateWikilink}
+              onJumpToPage={onJumpToPage}
               placeholder="Click anywhere to write, or select PDF text and click Quote → Note…"
             />
           )}

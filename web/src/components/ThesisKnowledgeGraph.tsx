@@ -27,6 +27,7 @@ import {
   type SimulationNodeDatum,
 } from "d3-force";
 import {
+  Activity,
   ArrowRight,
   Check,
   Edit3,
@@ -316,6 +317,8 @@ export function ThesisKnowledgeGraph({
 
   const [multiSelectedIds, setMultiSelectedIds] = useState<string[]>([]);
   const [synthesizing, setSynthesizing] = useState(false);
+  const [synapseSpotlight, setSynapseSpotlight] = useState(false);
+  const [vitalityOpen, setVitalityOpen] = useState(false);
   const [synthesisBanner, setSynthesisBanner] = useState<{
     message: string;
     notePath?: string;
@@ -393,11 +396,13 @@ export function ThesisKnowledgeGraph({
   const inspectorOpenRef = useRef<boolean>(inspectorOpen);
   const searchMatchSetRef = useRef<Set<string> | null>(null);
   const multiSelectedSetRef = useRef<Set<string>>(new Set());
+  const synapseSpotlightRef = useRef<boolean>(false);
 
   settingsRef.current = settings;
   selectedIdRef.current = selectedId;
   inspectorOpenRef.current = inspectorOpen;
   multiSelectedSetRef.current = new Set(multiSelectedIds);
+  synapseSpotlightRef.current = synapseSpotlight;
 
   const wakeRenderLoop = useCallback(() => {
     if (rafIdRef.current === 0 && drawFrameRef.current) {
@@ -1196,6 +1201,7 @@ export function ThesisKnowledgeGraph({
 
         // Pass A: Synaptic-weighted base edges (3 tiers: nascent <0.42, growing 0.42-0.69, strong >=0.70)
         const dimFactor = hoverId ? 1 - 0.88 * hoverT : hasSearch ? 0.32 : 1;
+        const spotlightOn = synapseSpotlightRef.current;
 
         // Tier 1: Nascent / baseline synapses
         ctx.beginPath();
@@ -1207,8 +1213,8 @@ export function ThesisKnowledgeGraph({
           ctx.moveTo(e.s.x, e.s.y);
           ctx.lineTo(e.t.x, e.t.y);
         }
-        ctx.strokeStyle = `rgba(15, 23, 42, ${(0.11 * dimFactor).toFixed(4)})`;
-        ctx.lineWidth = (baseLinkW * 0.9) / vk;
+        ctx.strokeStyle = `rgba(15, 23, 42, ${((spotlightOn ? 0.035 : 0.11) * dimFactor).toFixed(4)})`;
+        ctx.lineWidth = (baseLinkW * (spotlightOn ? 0.6 : 0.9)) / vk;
         ctx.stroke();
 
         // Tier 2: Growing / reinforced synapses (0.42..0.69)
@@ -1221,8 +1227,8 @@ export function ThesisKnowledgeGraph({
           ctx.moveTo(e.s.x, e.s.y);
           ctx.lineTo(e.t.x, e.t.y);
         }
-        ctx.strokeStyle = `rgba(13, 148, 136, ${(0.46 * dimFactor).toFixed(4)})`;
-        ctx.lineWidth = Math.max(1.5, baseLinkW * 1.9) / vk;
+        ctx.strokeStyle = `rgba(13, 148, 136, ${((spotlightOn ? 0.74 : 0.46) * dimFactor).toFixed(4)})`;
+        ctx.lineWidth = Math.max(spotlightOn ? 1.8 : 1.5, baseLinkW * (spotlightOn ? 2.2 : 1.9)) / vk;
         ctx.stroke();
 
         // Tier 3: Strong myelinated synapses (>=0.70)
@@ -1235,8 +1241,8 @@ export function ThesisKnowledgeGraph({
           ctx.moveTo(e.s.x, e.s.y);
           ctx.lineTo(e.t.x, e.t.y);
         }
-        ctx.strokeStyle = `rgba(13, 148, 136, ${(0.82 * dimFactor).toFixed(4)})`;
-        ctx.lineWidth = Math.max(2.4, baseLinkW * 3.0) / vk;
+        ctx.strokeStyle = `rgba(13, 148, 136, ${((spotlightOn ? 0.95 : 0.82) * dimFactor).toFixed(4)})`;
+        ctx.lineWidth = Math.max(spotlightOn ? 2.8 : 2.4, baseLinkW * (spotlightOn ? 3.5 : 3.0)) / vk;
         ctx.stroke();
 
         // Pass B: Highlighted / 1-hop edges (scaled by synaptic strength)
@@ -2213,6 +2219,150 @@ export function ThesisKnowledgeGraph({
           <Plus className="h-3.5 w-3.5" />
           <span>Note</span>
         </button>
+
+        {/* Synapses Spotlight Toggle */}
+        <button
+          type="button"
+          onClick={() => {
+            setSynapseSpotlight((v) => !v);
+            wakeRenderLoop();
+          }}
+          className={`pointer-events-auto inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium shadow-sm backdrop-blur-md transition ${
+            synapseSpotlight
+              ? "border-[#0D9488] bg-[#0D9488] text-white"
+              : "border-[#E2E8F0] bg-white/90 text-[#475569] hover:text-[#0F172A]"
+          }`}
+          title="Spotlight reinforced teal synapses and dim baseline links"
+        >
+          <Activity className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Synapses</span>
+        </button>
+
+        {/* Living Synaptic Vitality Pill + Popover */}
+        {activeGraph.pulse && (
+          <div className="pointer-events-auto relative">
+            <button
+              type="button"
+              onClick={() => setVitalityOpen((v) => !v)}
+              className={`inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium shadow-sm backdrop-blur-md transition ${
+                activeGraph.pulse.tone === "teal"
+                  ? "border-[#99F6E4] bg-[#F0FDFA]/95 text-[#0F766E] hover:bg-[#CCFBF1]"
+                  : activeGraph.pulse.tone === "amber"
+                    ? "border-[#FDE68A] bg-[#FFFBEB]/95 text-[#B45309] hover:bg-[#FEF3C7]"
+                    : "border-[#E2E8F0] bg-white/90 text-[#475569] hover:text-[#0F172A]"
+              }`}
+              title={activeGraph.pulse.headline}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  activeGraph.pulse.tone === "teal"
+                    ? "bg-[#0D9488]"
+                    : activeGraph.pulse.tone === "amber"
+                      ? "bg-[#D97706]"
+                      : "bg-[#64748B]"
+                }`}
+              />
+              <span className="tabular-nums">
+                {activeGraph.pulse.edges_strengthened_7d > 0
+                  ? `+${activeGraph.pulse.edges_strengthened_7d} synapses · 7d`
+                  : activeGraph.pulse.decaying_edges_count > 0
+                    ? `${activeGraph.pulse.decaying_edges_count} cooling`
+                    : `${activeGraph.pulse.reads_this_week} reads · 7d`}
+              </span>
+            </button>
+
+            {vitalityOpen && (
+              <div className="absolute left-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#E2E8F0] bg-white/95 p-3.5 shadow-xl backdrop-blur-md">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-semibold leading-snug text-[#0F172A]">
+                    {activeGraph.pulse.headline}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setVitalityOpen(false)}
+                    className="rounded-full p-0.5 text-[#94A3B8] hover:text-[#0F172A]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#475569]">
+                  {activeGraph.pulse.subtext}
+                </p>
+
+                {activeGraph.pulse.hot_nodes.length > 0 && (
+                  <div className="mt-3">
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#0F766E]">
+                      Strongest Nodes
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {activeGraph.pulse.hot_nodes.map((hn) => {
+                        const target = fullNodeMap.get(hn.id);
+                        return (
+                          <button
+                            key={hn.id}
+                            type="button"
+                            onClick={() => {
+                              if (target) jumpToNode(target, true);
+                              setVitalityOpen(false);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2 py-0.5 text-[11px] font-medium text-[#0F766E] hover:bg-[#CCFBF1]"
+                          >
+                            <span className="max-w-[130px] truncate">{hn.label}</span>
+                            <span className="font-mono-code text-[10px] opacity-75">
+                              {Math.round(hn.avg_strength * 100)}%
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {activeGraph.pulse.fading_nodes.length > 0 && (
+                  <div className="mt-2.5">
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#B45309]">
+                      Cooling / Needs Recall
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {activeGraph.pulse.fading_nodes.map((fn) => {
+                        const target = fullNodeMap.get(fn.id);
+                        return (
+                          <button
+                            key={fn.id}
+                            type="button"
+                            onClick={() => {
+                              if (target) jumpToNode(target, true);
+                              setVitalityOpen(false);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-medium text-[#B45309] hover:bg-[#FEF3C7]"
+                          >
+                            <span className="max-w-[130px] truncate">{fn.label}</span>
+                            {fn.reason && (
+                              <span className="text-[10px] opacity-80">· {fn.reason}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {activeGraph.pulse.due_cards > 0 && (
+                  <div className="mt-3 border-t border-[#F1F5F9] pt-2.5">
+                    <Link
+                      href="/quiz"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0D9488] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0F766E]"
+                    >
+                      Review {activeGraph.pulse.due_cards} due FSRS card
+                      {activeGraph.pulse.due_cards === 1 ? "" : "s"}
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {mode === "local" && localCenterNode && !inspectorOpen && (
           <button

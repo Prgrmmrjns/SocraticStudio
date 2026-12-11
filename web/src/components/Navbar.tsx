@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BookOpen, GraduationCap, Network, Plus, Search, Settings2 } from "lucide-react";
-import { dispatchWorkspaceChanged } from "@/lib/studioApi";
+import {
+  dispatchWorkspaceChanged,
+  fetchSynapticPulse,
+  type SynapticPulseResponse,
+} from "@/lib/studioApi";
 import { SettingsModal } from "./SettingsModal";
 import { AddPaperModal } from "./AddPaperModal";
 import { CommandPalette } from "./CommandPalette";
@@ -15,6 +19,29 @@ export function Navbar() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [pulse, setPulse] = useState<SynapticPulseResponse | null>(null);
+
+  const loadPulse = useCallback(async () => {
+    try {
+      const data = await fetchSynapticPulse();
+      setPulse(data);
+    } catch {
+      // Ignore transient offline errors
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadPulse();
+    const onChanged = () => {
+      void loadPulse();
+    };
+    window.addEventListener("home:workspace-changed", onChanged);
+    window.addEventListener("socratic:workspace-changed", onChanged);
+    return () => {
+      window.removeEventListener("home:workspace-changed", onChanged);
+      window.removeEventListener("socratic:workspace-changed", onChanged);
+    };
+  }, [loadPulse]);
 
   const tabs = [
     {
@@ -71,6 +98,7 @@ export function Navbar() {
                   key={tab.key}
                   href={tab.href}
                   aria-current={tab.active ? "page" : undefined}
+                  title={tab.key === "graph" && pulse ? pulse.headline : undefined}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition sm:px-3.5 sm:text-xs ${
                     tab.active
                       ? "bg-white text-[#0F172A] shadow-sm"
@@ -79,6 +107,19 @@ export function Navbar() {
                 >
                   <Icon className="h-3 w-3 shrink-0" />
                   {tab.label}
+                  {tab.key === "graph" && pulse && pulse.tone !== "slate" && (
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        pulse.tone === "teal" ? "bg-[#0D9488]" : "bg-[#D97706]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  {tab.key === "quiz" && pulse && pulse.due_cards > 0 && (
+                    <span className="rounded-full bg-[#FEF3C7] px-1.5 py-0.2 text-[9px] font-semibold tabular-nums text-[#B45309]">
+                      {pulse.due_cards}
+                    </span>
+                  )}
                 </Link>
               );
             })}

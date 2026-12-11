@@ -1,9 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Loader2, Pen, Send, Trash2, Undo2, X } from "lucide-react";
+import { ArrowUpRight, BookmarkPlus, Loader2, Pen, Send, Trash2, Undo2, X } from "lucide-react";
 
 type SketchTool = "pen" | "arrow";
+type FigureNoteKind = "note" | "insight" | "question" | "critique" | "project";
+
+const FIGURE_KINDS: Array<{ id: FigureNoteKind; label: string; active: string }> = [
+  { id: "note", label: "Note", active: "bg-[#E0F2FE] text-[#0369A1] ring-1 ring-[#7DD3FC]" },
+  { id: "insight", label: "Key Insight", active: "bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#FCD34D]" },
+  { id: "question", label: "Question", active: "bg-[#EDE9FE] text-[#6D28D9] ring-1 ring-[#C4B5FD]" },
+  { id: "critique", label: "Critique", active: "bg-[#FFE4E6] text-[#BE123C] ring-1 ring-[#FDA4AF]" },
+  { id: "project", label: "Project Idea", active: "bg-[#D1FAE5] text-[#047857] ring-1 ring-[#6EE7B7]" },
+];
 
 interface NormPoint {
   x: number;
@@ -116,17 +125,21 @@ export function CropSketchModal({
   initialJpegBase64,
   onCancel,
   onSend,
+  onSaveToNote,
 }: {
   page: number;
   initialJpegBase64: string;
   onCancel: () => void;
   onSend: (result: CropSketchResult) => Promise<void> | void;
+  onSaveToNote?: (result: CropSketchResult) => Promise<void> | void;
 }) {
   const [tool, setTool] = useState<SketchTool>("pen");
   const [strokes, setStrokes] = useState<SketchStroke[]>([]);
   const [draftStroke, setDraftStroke] = useState<SketchStroke | null>(null);
   const [note, setNote] = useState("");
-  const [sending, setSending] = useState(false);
+  const [noteKind, setNoteKind] = useState<FigureNoteKind>("note");
+  const [busyAction, setBusyAction] = useState<"chat" | "note" | null>(null);
+  const sending = busyAction !== null;
   const [error, setError] = useState<string | null>(null);
   const [imgNatural, setImgNatural] = useState<{ w: number; h: number } | null>(null);
   const [stageWidth, setStageWidth] = useState(460);
@@ -331,35 +344,64 @@ export function CropSketchModal({
     setStrokes((prev) => [...prev, current]);
   };
 
-  const handleSend = useCallback(async () => {
+  const exportFlattenedJpeg = useCallback((): string => {
     const img = imgRef.current;
-    if (!img || sending) return;
-    setSending(true);
+    if (!img) throw new Error("Figure image not ready");
+    const offscreen = document.createElement("canvas");
+    offscreen.width = img.naturalWidth;
+    offscreen.height = img.naturalHeight;
+    const ctx = offscreen.getContext("2d");
+    if (!ctx) throw new Error("Canvas export unavailable");
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, offscreen.width, offscreen.height);
+    ctx.drawImage(img, 0, 0, offscreen.width, offscreen.height);
+
+    const exportScale = displaySize.w > 0 ? offscreen.width / displaySize.w : 1;
+    for (const s of strokes) {
+      drawStroke(ctx, s, offscreen.width, offscreen.height, exportScale);
+    }
+
+    const dataUrl = offscreen.toDataURL("image/jpeg", 0.9);
+    return dataUrl.replace(/^data:image\/jpeg;base64,/, "");
+  }, [displaySize.w, strokes]);
+
+  const handleSend = useCallback(async () => {
+    if (!imgRef.current || sending) return;
+    setBusyAction("chat");
     setError(null);
     try {
-      const offscreen = document.createElement("canvas");
-      offscreen.width = img.naturalWidth;
-      offscreen.height = img.naturalHeight;
-      const ctx = offscreen.getContext("2d");
-      if (!ctx) throw new Error("Canvas export unavailable");
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, offscreen.width, offscreen.height);
-      ctx.drawImage(img, 0, 0, offscreen.width, offscreen.height);
-
-      const exportScale = displaySize.w > 0 ? offscreen.width / displaySize.w : 1;
-      for (const s of strokes) {
-        drawStroke(ctx, s, offscreen.width, offscreen.height, exportScale);
-      }
-
-      const dataUrl = offscreen.toDataURL("image/jpeg", 0.9);
-      const jpegBase64 = dataUrl.replace(/^data:image\/jpeg;base64,/, "");
+      const jpegBase64 = exportFlattenedJpeg();
       await onSend({ page, jpegBase64, note: note.trim() });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to send sketch");
-      setSending(false);
+      setBusyAction(null);
     }
-  }, [displaySize.w, note, onSend, page, sending, strokes]);
+  }, [exportFlattenedJpeg, note, onSend, page, sending]);
+
+  const handleSaveToNote = useCallback(async () => {
+    if (!imgRef.current || sending || !onSaveToNote) return;
+    setBusyAction("note");
+    setError(null);
+    try {
+      const jpegBase64 = exportFlattenedJpeg();
+      const trimmed = note.trim();
+      let formatted = trimmed;
+      if (trimmed) {
+        if (noteKind === "insight") formatted = `**Insight:** ${trimmed}`;
+        else if (noteKind === "question") formatted = `**Question:** ${trimmed}`;
+        else if (noteKind === "critique") formatted = `**Critique:** ${trimmed}`;
+        else if (noteKind === "project") formatted = `**Project Idea:** ${trimmed}`;
+      } else if (noteKind !== "note") {
+        const label = FIGURE_KINDS.find((k) => k.id === noteKind)?.label || "Note";
+        formatted = `**${label}:** Figure from p. ${page}`;
+      }
+      await onSaveToNote({ page, jpegBase64, note: formatted });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to save figure to note");
+      setBusyAction(null);
+    }
+  }, [exportFlattenedJpeg, note, noteKind, onSaveToNote, page, sending]);
 
   return (
     <div
@@ -377,7 +419,7 @@ export function CropSketchModal({
               p.{page}
             </span>
             <span className="hidden sm:inline text-xs font-medium text-[#64748B]">
-              Sketch &amp; ask
+              Figure capture
             </span>
           </div>
 
@@ -482,6 +524,25 @@ export function CropSketchModal({
             </div>
           )}
 
+          {onSaveToNote && (
+            <div className="flex flex-wrap items-center gap-1">
+              {FIGURE_KINDS.map((k) => (
+                <button
+                  key={k.id}
+                  type="button"
+                  onClick={() => setNoteKind(k.id)}
+                  className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition ${
+                    noteKind === k.id
+                      ? k.active
+                      : "bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0] hover:text-[#334155]"
+                  }`}
+                >
+                  {k.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           <input
             type="text"
             value={note}
@@ -489,18 +550,22 @@ export function CropSketchModal({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !sending && imgNatural) {
                 e.preventDefault();
-                void handleSend();
+                if (onSaveToNote && (e.metaKey || e.ctrlKey)) {
+                  void handleSaveToNote();
+                } else {
+                  void handleSend();
+                }
               }
             }}
-            placeholder="Ask about this figure (optional)..."
+            placeholder="Add a comment for Notes or ask a question in Chat (optional)…"
             className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAF8] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] transition focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0D9488]/15"
           />
 
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-[11px] text-[#94A3B8]">
               {strokes.length > 0
-                ? `${strokes.length} mark${strokes.length === 1 ? "" : "s"} · sends & copies prompt`
-                : "Annotate with pen or arrow · sends & copies prompt"}
+                ? `${strokes.length} mark${strokes.length === 1 ? "" : "s"} baked into image`
+                : "Annotate with pen/arrow · save to Notes or send to Chat"}
             </span>
 
             <div className="flex shrink-0 items-center gap-2">
@@ -508,17 +573,33 @@ export function CropSketchModal({
                 type="button"
                 onClick={onCancel}
                 disabled={sending}
-                className="rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#475569] transition hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#475569] transition hover:bg-slate-50 disabled:opacity-50"
               >
                 Cancel
               </button>
+              {onSaveToNote && (
+                <button
+                  type="button"
+                  onClick={() => void handleSaveToNote()}
+                  disabled={sending || !imgNatural}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/40 bg-[#FFFBEB] px-3.5 py-1.5 text-xs font-semibold text-[#B45309] shadow-sm transition hover:bg-[#FEF3C7] disabled:opacity-50"
+                  title="Save cropped figure & comment into # Notes"
+                >
+                  {busyAction === "note" ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <BookmarkPlus className="h-3.5 w-3.5" />
+                  )}
+                  Add to Notes
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void handleSend()}
                 disabled={sending || !imgNatural}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#0D9488] px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0F766E] disabled:opacity-50"
               >
-                {sending ? (
+                {busyAction === "chat" ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Send className="h-3.5 w-3.5" />

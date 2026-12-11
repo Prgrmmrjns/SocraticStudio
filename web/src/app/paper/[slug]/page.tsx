@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
+  appendPaperFigureQuote,
   appendPaperQuote,
   BACKEND_WS_BASE,
   fetchPaper,
@@ -409,6 +410,24 @@ export default function PaperStudioPage() {
     [slug],
   );
 
+  const handleSaveCropToNote = useCallback(
+    async (page: number, jpegBase64: string, comment: string) => {
+      if (flushNoteSaveRef.current) {
+        await flushNoteSaveRef.current();
+      }
+      const res = await appendPaperFigureQuote(slug, {
+        imageJpeg: jpegBase64,
+        page,
+        note: comment,
+      });
+      if (typeof res?.content === "string") {
+        setLatestNoteContent(res.content);
+      }
+      setNoteRefreshSeq((n) => n + 1);
+    },
+    [slug],
+  );
+
   if (err) {
     return (
       <div className="mx-auto max-w-2xl p-6">
@@ -510,6 +529,7 @@ export default function PaperStudioPage() {
               onCropModeChange={setCropMode}
               onSelectPin={jumpToPin}
               onSendCropToAgent={handleSendCropToAgent}
+              onSaveCropToNote={handleSaveCropToNote}
               onAskSelection={handleAskSelection}
               onQuoteToNote={handleQuoteToNote}
               projectNames={projects.map((p) => p.title)}

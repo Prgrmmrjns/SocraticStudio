@@ -1117,6 +1117,157 @@ def append_paper_quote(
     }
 
 
+def append_paper_figure_quote(
+    vault_path: str | Path,
+    slug: str,
+    image_jpeg_b64: str,
+    page: int,
+    note: str = "",
+) -> dict[str, Any]:
+    """Save a cropped (and optionally sketched) figure JPEG into Wiki/Papers/assets/ and append a collapsible quote block under # Notes."""
+    import base64 as _b64
+    import uuid as _uuid
+
+    raw_slug = (slug or "").strip()
+    if (
+        not raw_slug
+        or ".." in raw_slug
+        or "/" in raw_slug
+        or "\\" in raw_slug
+        or "\x00" in raw_slug
+        or any(b in raw_slug for b in BLOCKED_SUBSTRINGS)
+    ):
+        raise PermissionError(f"Invalid paper slug: {slug}")
+
+    vault = Path(vault_path).resolve()
+    dirs = resolve_vault_dirs(vault)
+    _assert_safe_path(vault, dirs["papers"] / f"{raw_slug}.md")
+
+    raw_b64 = (image_jpeg_b64 or "").strip()
+    if "," in raw_b64 and raw_b64.startswith("data:"):
+        raw_b64 = raw_b64.split(",", 1)[1]
+    if not raw_b64:
+        raise ValueError("Figure image must not be empty.")
+    try:
+        img_bytes = _b64.b64decode(raw_b64, validate=True)
+    except Exception as exc:
+        raise ValueError(f"Invalid base64 image payload: {exc}") from exc
+    if not img_bytes:
+        raise ValueError("Decoded figure image is empty.")
+
+    page_num = max(1, int(page))
+    paper = get_paper(vault, raw_slug)
+    if not paper:
+        raise FileNotFoundError(f"Paper note not found: {raw_slug}")
+
+    rel = paper.rel_path or f"{dirs['papers'].relative_to(vault).as_posix()}/{paper.slug}.md"
+    target = _assert_safe_path(vault, vault / rel)
+    if not target.exists():
+        raise FileNotFoundError(f"Paper note not found: {rel}")
+
+    assets_dir = _assert_safe_path(vault, dirs["papers"] / "assets")
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    safe_prefix = re.sub(r"[^A-Za-z0-9._-]+", "-", raw_slug).strip("-") or "paper"
+    asset_name = f"{safe_prefix}_p{page_num}_{_uuid.uuid4().hex[:8]}.jpg"
+    asset_path = _assert_safe_path(vault, assets_dir / asset_name)
+    asset_path.write_bytes(img_bytes)
+
+    quote_block = f"> ![[{asset_name}]] — *p. {page_num}*"
+    cleaned_note = (note or "").strip()
+    if cleaned_note:
+        note_lines = "\n".join(f"> {ln.strip()}" for ln in cleaned_note.splitlines() if ln.strip())
+        if note_lines:
+            quote_block = f"{quote_block}\n>\n{note_lines}"
+
+    original = target.read_text(encoding="utf-8")
+    fm_end = 0
+    if original.startswith("---\n"):
+        end_idx = original.find("\n---\n", 4)
+        if end_idx != -1:
+            fm_end = end_idx + 5
+    prefix = original[:fm_end]
+    body = original[fm_end:]
+
+    pg_spans = [
+        (m.start(), m.end())
+        for m in re.finditer(
+            rf"{re.escape(PROJ_START_MARKER)}.*?{re.escape(PROJ_END_MARKER)}",
+            body,
+            flags=re.S,
+        )
+    ]
+
+    def _inside_protected(pos: int) -> bool:
+        return any(s <= pos < e for s, e in pg_spans)
+
+    notes_match = None
+    for m in re.finditer(r"(?m)^#\s+Notes[ \t]*$", body):
+        if not _inside_protected(m.start()):
+            notes_match = m
+            break
+
+    if notes_match is not None:
+        sec_start = notes_match.end()
+        candidates: list[int] = []
+        next_h = re.search(r"(?m)^#\s+", body[sec_start:])
+        if next_h is not None:
+            candidates.append(sec_start + next_h.start())
+        pg_pos = body.find(PROJ_START_MARKER, sec_start)
+        if pg_pos != -1:
+            candidates.append(pg_pos)
+        boundary = min(candidates) if candidates else len(body)
+
+        before = body[:boundary].rstrip()
+        after = body[boundary:]
+        if after:
+            new_body = f"{before}\n\n{quote_block}\n\n{after.lstrip(chr(10))}"
+        else:
+            new_body = f"{before}\n\n{quote_block}\n"
+    else:
+        pg_pos = body.find(PROJ_START_MARKER)
+        if pg_pos != -1:
+            before = body[:pg_pos].rstrip()
+            after = body[pg_pos:]
+            sep = "\n\n" if before else ""
+            new_body = f"{before}{sep}# Notes\n\n{quote_block}\n\n{after}"
+        else:
+            stripped_body = body.rstrip()
+            sep = "\n\n" if stripped_body else "\n" if prefix else ""
+            new_body = f"{stripped_body}{sep}# Notes\n\n{quote_block}\n"
+
+    updated = prefix + new_body
+    target.write_text(updated, encoding="utf-8")
+    return {
+        "ok": True,
+        "rel_path": target.relative_to(vault).as_posix(),
+        "asset_name": asset_name,
+        "asset_rel": asset_path.relative_to(vault).as_posix(),
+        "content": updated,
+    }
+
+
+def resolve_paper_asset(vault_path: str | Path, filename: str) -> Path:
+    """Safely resolve a saved paper figure asset inside Wiki/Papers/assets/."""
+    clean = (filename or "").strip()
+    if (
+        not clean
+        or "/" in clean
+        or "\\" in clean
+        or ".." in clean
+        or "\x00" in clean
+    ):
+        raise PermissionError("Invalid asset filename.")
+    vault = Path(vault_path).resolve()
+    dirs = resolve_vault_dirs(vault)
+    assets_dir = _assert_safe_path(vault, dirs["papers"] / "assets")
+    target = _assert_safe_path(vault, assets_dir / clean)
+    if target.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".html"}:
+        raise PermissionError("Unsupported asset file type.")
+    if not target.is_file():
+        raise FileNotFoundError(f"Asset not found: {clean}")
+    return target
+
+
 def get_note_backlinks(vault_path: str | Path, rel_path: str) -> dict[str, Any]:
     """Return graph backlinks and outlinks for a workspace Markdown note."""
     vault = Path(vault_path).resolve()

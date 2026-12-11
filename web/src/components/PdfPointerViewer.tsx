@@ -476,6 +476,7 @@ export function PdfPointerViewer({
   onCropModeChange,
   onSelectPin,
   onSendCropToAgent,
+  onSaveCropToNote,
   onAskSelection,
   onQuoteToNote,
   projectNames = [],
@@ -494,6 +495,11 @@ export function PdfPointerViewer({
     jpegBase64: string,
     note: string,
   ) => Promise<ChatDeliveryResult | void> | ChatDeliveryResult | void;
+  onSaveCropToNote?: (
+    page: number,
+    jpegBase64: string,
+    note: string,
+  ) => Promise<void> | void;
   onAskSelection?: (
     page: number,
     text: string,
@@ -1253,6 +1259,13 @@ export function PdfPointerViewer({
     }
   };
 
+  const handleSketchSaveToNote = async ({ page, jpegBase64, note }: CropSketchResult) => {
+    if (!onSaveCropToNote) return;
+    await onSaveCropToNote(page, jpegBase64, note);
+    setPendingCrop(null);
+    showToast(`Saved figure to Note (p.${page})`, "ok");
+  };
+
   const rootClientW = viewerRootRef.current?.clientWidth || containerWidth || 480;
   const isComposerOpen = composerMode !== null;
   const fallbackPopW = Math.min(isComposerOpen ? 360 : 232, Math.max(120, rootClientW - 16));
@@ -1868,6 +1881,7 @@ export function PdfPointerViewer({
           initialJpegBase64={pendingCrop.jpegBase64}
           onCancel={() => setPendingCrop(null)}
           onSend={handleSketchSend}
+          onSaveToNote={onSaveCropToNote ? handleSketchSaveToNote : undefined}
         />
       )}
     </div>
