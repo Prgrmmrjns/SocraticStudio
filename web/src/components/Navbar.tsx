@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { BookOpen, GraduationCap, Network, Plus, Search, Settings2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BookOpen, GraduationCap, Network, Plus, RefreshCw, Search, Settings2 } from "lucide-react";
 import {
   dispatchWorkspaceChanged,
   fetchSynapticPulse,
@@ -20,6 +20,44 @@ export function Navbar() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [pulse, setPulse] = useState<SynapticPulseResponse | null>(null);
+  const buildIdRef = useRef<string | null>(null);
+
+  // Auto-reload ONLY the Socratic Studio iframe whenever a new Next.js build is deployed (no Cmd+R needed)
+  useEffect(() => {
+    let active = true;
+    const checkBuild = async () => {
+      if (!active || (typeof document !== "undefined" && document.visibilityState !== "visible")) {
+        return;
+      }
+      try {
+        const res = await fetch("/api/build-id", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { buildId?: string };
+        const id = data?.buildId;
+        if (!id || id === "dev") return;
+        if (buildIdRef.current === null) {
+          buildIdRef.current = id;
+        } else if (buildIdRef.current !== id) {
+          window.location.reload();
+        }
+      } catch {
+        // Ignore transient restarts while server is bouncing
+      }
+    };
+    void checkBuild();
+    const timer = window.setInterval(() => {
+      void checkBuild();
+    }, 5000);
+    const onFocus = () => {
+      void checkBuild();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
 
   const loadPulse = useCallback(async () => {
     try {
@@ -147,6 +185,15 @@ export function Navbar() {
             >
               <Plus className="h-3.5 w-3.5 text-[#0D9488]" />
               <span className="hidden sm:inline">Add</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition hover:bg-slate-50 hover:text-[#0D9488] sm:h-8 sm:w-8"
+              title="Reload Socratic Studio panel only"
+              aria-label="Reload Socratic Studio panel"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
