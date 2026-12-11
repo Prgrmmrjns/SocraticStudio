@@ -196,6 +196,29 @@ def _load_cover_manifest(vault: Path) -> dict[str, str]:
         return {}
 
 
+_PAPERS_CACHE: dict[tuple[Any, ...], list[PaperSummary]] = {}
+_GRAPH_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def _dir_md_fingerprint(directory: Path) -> tuple[tuple[str, int, int], ...]:
+    """Fast os.scandir fingerprint (name, mtime_ns, size) for .md files in a directory."""
+    import os as _os
+
+    if not directory.is_dir():
+        return ()
+    entries: list[tuple[str, int, int]] = []
+    try:
+        with _os.scandir(directory) as it:
+            for e in it:
+                if e.name.endswith(".md") and e.is_file():
+                    st = e.stat()
+                    entries.append((e.name, st.st_mtime_ns, st.st_size))
+    except OSError:
+        return ()
+    entries.sort()
+    return tuple(entries)
+
+
 def list_papers(vault_path: str | Path) -> list[PaperSummary]:
     vault = Path(vault_path)
     resolved_vault = vault.resolve()
@@ -203,9 +226,17 @@ def list_papers(vault_path: str | Path) -> list[PaperSummary]:
     papers_dir = dirs["papers"]
     if not papers_dir.exists():
         return []
+    concepts_dir = dirs["concepts"]
+    cache_key = (
+        str(resolved_vault),
+        _dir_md_fingerprint(papers_dir),
+        _dir_md_fingerprint(concepts_dir),
+    )
+    cached = _PAPERS_CACHE.get(cache_key)
+    if cached is not None:
+        return list(cached)
     covers_dir = vault / ".obsidian" / "plugins" / "chronicle" / "covers"
     cover_manifest = _load_cover_manifest(vault)
-    concepts_dir = dirs["concepts"]
     existing_concepts = {c.stem for c in concepts_dir.glob("*.md")} if concepts_dir.exists() else set()
 
     papers: list[PaperSummary] = []
@@ -276,7 +307,10 @@ def list_papers(vault_path: str | Path) -> list[PaperSummary]:
                 socratic_summary=_extract_section(body, "Socratic Dialogue Summary"),
             )
         )
-    return papers
+    if len(_PAPERS_CACHE) > 8:
+        _PAPERS_CACHE.clear()
+    _PAPERS_CACHE[cache_key] = papers
+    return list(papers)
 
 
 def get_paper(vault_path: str | Path, slug: str) -> PaperSummary | None:
@@ -371,12 +405,26 @@ def _resolve_concepts_dir(vault: Path, dirs: dict[str, Path] | None = None) -> P
 
 
 def build_knowledge_graph(vault_path: str | Path) -> dict[str, Any]:
+    import copy as _copy
+
     vault = Path(vault_path)
+    resolved_vault = vault.resolve()
     dirs = resolve_vault_dirs(vault)
-    papers = list_papers(vault)
-    projects = list_projects_and_chapters(vault)
     concepts_dir = _resolve_concepts_dir(vault, dirs)
     papers_dir = dirs["papers"]
+    graph_cache_key = (
+        str(resolved_vault),
+        _dir_md_fingerprint(papers_dir),
+        _dir_md_fingerprint(concepts_dir),
+        _dir_md_fingerprint(vault / "Projects"),
+        _dir_md_fingerprint(vault / "Projects" / "Dissertation"),
+    )
+    cached_graph = _GRAPH_CACHE.get(graph_cache_key)
+    if cached_graph is not None:
+        return _copy.deepcopy(cached_graph)
+
+    papers = list_papers(vault)
+    projects = list_projects_and_chapters(vault)
     concept_files = sorted(concepts_dir.glob("*.md")) if concepts_dir.exists() else []
     existing_concepts = {p.stem for p in concept_files}
     papers_rel_prefix = papers_dir.relative_to(vault).as_posix()
@@ -531,7 +579,7 @@ def build_knowledge_graph(vault_path: str | Path) -> dict[str, Any]:
             n["bridge_score"] = 0
         filtered_nodes.append(n)
 
-    return {
+    result = {
         "nodes": filtered_nodes,
         "edges": edges,
         "stats": {
@@ -541,6 +589,10 @@ def build_knowledge_graph(vault_path: str | Path) -> dict[str, Any]:
             "projects_and_chapters": len(projects),
         },
     }
+    if len(_GRAPH_CACHE) > 8:
+        _GRAPH_CACHE.clear()
+    _GRAPH_CACHE[graph_cache_key] = result
+    return _copy.deepcopy(result)
 
 
 def _select_high_overlap_papers(pool: list[PaperSummary], limit: int) -> list[PaperSummary]:
