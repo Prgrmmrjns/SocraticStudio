@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 
 const apiPort = process.env.SOCRATIC_API_PORT || "8769";
+const webPort = Number(process.env.PORT || "3001");
 
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
@@ -14,7 +15,7 @@ export default defineConfig({
   },
   server: {
     host: "127.0.0.1",
-    port: 3002,
+    port: webPort,
     proxy: {
       "/api/studio": {
         target: `http://127.0.0.1:${apiPort}`,
@@ -29,7 +30,7 @@ export default defineConfig({
   },
   preview: {
     host: "127.0.0.1",
-    port: 3002,
+    port: webPort,
     proxy: {
       "/api/studio": {
         target: `http://127.0.0.1:${apiPort}`,
