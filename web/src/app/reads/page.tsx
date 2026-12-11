@@ -9,9 +9,11 @@ import {
   Loader2,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Tag,
   X,
 } from "lucide-react";
+import { useAntigravityBridge } from "@/lib/antigravityBridge";
 import {
   SynapticPulseCard,
   type ReadingDaySlot,
@@ -28,7 +30,6 @@ import {
 
 const TABS = [
   { id: "reading", label: "Reading" },
-  { id: "queue", label: "Queue" },
   { id: "to-read", label: "To-Read" },
   { id: "done", label: "Done" },
   { id: "all", label: "All" },
@@ -39,7 +40,6 @@ type ReadsTab = (typeof TABS)[number]["id"];
 function isValidTab(value: string | null): value is ReadsTab {
   return (
     value === "reading" ||
-    value === "queue" ||
     value === "to-read" ||
     value === "done" ||
     value === "all"
@@ -88,10 +88,13 @@ function ReadsContent() {
   const [selectedConcepts, setSelectedConcepts] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const { sendToChat } = useAntigravityBridge();
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestFeedback, setSuggestFeedback] = useState<string | null>(null);
   const [tab, setTab] = useState<ReadsTab>(() => {
     if (isValidTab(tabParam)) return tabParam;
     if (projectParam && projectParam.trim()) return "all";
-    return "queue";
+    return "to-read";
   });
 
   const lastReloadRef = useRef(0);
@@ -106,7 +109,7 @@ function ReadsContent() {
     } else if (projectParam && projectParam.trim()) {
       setTab("all");
     } else {
-      setTab("queue");
+      setTab("to-read");
     }
     setSelectedProject(projectParam && projectParam.trim() ? projectParam.trim() : "All");
   }, [tabParam, projectParam]);
@@ -170,14 +173,41 @@ function ReadsContent() {
     () => papers.filter((p) => p.status === "reading" || p.status === "socratic").length,
     [papers],
   );
-  const queueCount = useMemo(
-    () => papers.filter((p) => p.status === "to-read" && p.suggested).length,
+  const toReadCount = useMemo(
+    () => papers.filter((p) => p.status === "to-read").length,
     [papers],
   );
   const doneCount = useMemo(
     () => papers.filter((p) => p.status === "done").length,
     [papers],
   );
+
+  const handleSuggestPaper = useCallback(async () => {
+    if (suggesting) return;
+    setSuggesting(true);
+    setSuggestFeedback(null);
+    try {
+      const toReadSample = papers
+        .filter((p) => p.status === "to-read")
+        .slice(0, 12)
+        .map((p) => `- ${p.title} (${p.slug})`)
+        .join("\n");
+      const msg =
+        "Suggest my next paper to read from Socratic Studio (or ask me what topic/goal I want to focus on right now).";
+      const ctx = [
+        `Socratic Studio Reads library: ${readingCount} reading, ${toReadCount} to-read, ${doneCount} done.`,
+        selectedProject !== "All" ? `Active project filter: ${selectedProject}` : "",
+        toReadSample ? `Sample To-Read papers:\n${toReadSample}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const delivery = await sendToChat(msg, { context: ctx });
+      setSuggestFeedback(delivery === "sent" ? "Sent to chat" : "Copied — paste in chat");
+      window.setTimeout(() => setSuggestFeedback(null), 2600);
+    } finally {
+      setSuggesting(false);
+    }
+  }, [doneCount, papers, readingCount, selectedProject, sendToChat, suggesting, toReadCount]);
 
   // Serene 7-Day Reading Strip (computed from papers' readDate: YYYY-MM-DD)
   const { weekSlots, readThisWeek } = useMemo(() => {
@@ -320,12 +350,6 @@ function ReadsContent() {
         return false;
       }
       if (tab === "reading" && p.status !== "reading" && p.status !== "socratic") return false;
-      if (
-        tab === "queue" &&
-        !(p.status === "reading" || p.status === "socratic" || (p.status === "to-read" && p.suggested))
-      ) {
-        return false;
-      }
       if (tab === "to-read" && p.status !== "to-read") return false;
       if (tab === "done" && p.status !== "done") return false;
       if (!q) return true;
@@ -342,8 +366,8 @@ function ReadsContent() {
       );
     });
 
-    // Always surface actively 'reading' papers at the top of Queue / All
-    if (tab === "queue" || tab === "all") {
+    // Always surface actively 'reading' papers at the top of All
+    if (tab === "all") {
       return [...list].sort((a, b) => {
         const rank = (s: string) =>
           s === "socratic" ? 0 : s === "reading" ? 1 : s === "to-read" ? 2 : 3;
@@ -387,12 +411,32 @@ function ReadsContent() {
                 <>
                   <span className="font-medium text-[#1D4ED8]">{readingCount} reading</span>
                   {" · "}
-                  {queueCount} in queue
+                  {toReadCount} to-read
                   {" · "}
                   {doneCount} done
                 </>
               )}
             </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {suggestFeedback && (
+              <span className="text-[11px] font-medium text-[#0D9488]">{suggestFeedback}</span>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleSuggestPaper()}
+              disabled={suggesting}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0D9488] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0F766E] disabled:opacity-60"
+              title="Ask Antigravity to suggest your next paper or help you pick a topic"
+            >
+              {suggesting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              <span>Suggest paper</span>
+            </button>
           </div>
         </div>
 
