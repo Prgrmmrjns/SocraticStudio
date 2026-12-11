@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  background: #FAFAF8;
+  color: #0F172A;
+}
+
+.font-serif-editorial {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+
+.font-mono-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+}
+
+/* Aligned transparent PDF.js v4 selectable text layer (zero font shift on selection) */
+.socratic-pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  text-align: initial;
+  opacity: 1;
+  mix-blend-mode: multiply;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 5;
+}
+
+.socratic-pdf-text-layer :is(span, br) {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.socratic-pdf-text-layer ::selection,
+.socratic-pdf-text-layer span::selection {
+  background: rgba(13, 148, 136, 0.24);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+.socratic-pdf-text-layer br::selection {
+  background: transparent;
+}
+
+/* Clean Markdown + KaTeX prose */
+.socratic-prose p { margin: 0.25rem 0; }
+.socratic-prose ul { list-style: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
+.socratic-prose ol { list-style: decimal; padding-left: 1.25rem; margin: 0.25rem 0; }
+.socratic-prose h1 { font-family: Georgia, serif; font-size: 1.15rem; font-weight: 700; margin: 0.65rem 0 0.25rem; color: #0F172A; }
+.socratic-prose h2 { font-family: Georgia, serif; font-size: 1rem; font-weight: 700; margin: 0.55rem 0 0.2rem; color: #0F172A; }
+.socratic-prose h3 { font-size: 0.9rem; font-weight: 600; margin: 0.45rem 0 0.15rem; color: #1E3A5F; }
+.socratic-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  background: #F1F5F9;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.35rem;
+}
+.socratic-prose a.wikilink {
+  color: #0F766E;
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.9em;
+  font-weight: 500;
+  text-decoration: none;
+}
+.socratic-prose a.wikilink:hover { background: #CCFBF1; }
