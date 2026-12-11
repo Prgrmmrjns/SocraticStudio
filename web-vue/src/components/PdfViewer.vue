@@ -35,12 +35,15 @@ const comment = ref("");
 const quoteKind = ref<"note" | "insight" | "question" | "critique" | "project">("note");
 
 let pdfDoc: pdfjsLib.PDFDocumentProxy | null = null;
+let renderGen = 0;
 
 async function renderAllPages() {
   if (!pdfDoc) return;
+  const gen = ++renderGen;
   await nextTick();
   const dpr = window.devicePixelRatio || 1;
   for (let p = 1; p <= pdfDoc.numPages; p++) {
+    if (gen !== renderGen) return;
     const holder = pageRefs.get(p);
     if (!holder) continue;
     const canvas = holder.querySelector("canvas") as HTMLCanvasElement | null;
@@ -48,6 +51,7 @@ async function renderAllPages() {
     if (!canvas || !textDiv) continue;
 
     const page = await pdfDoc.getPage(p);
+    if (gen !== renderGen) return;
     const viewport = page.getViewport({ scale: scale.value });
     canvas.width = Math.floor(viewport.width * dpr);
     canvas.height = Math.floor(viewport.height * dpr);
@@ -59,12 +63,16 @@ async function renderAllPages() {
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, viewport.width, viewport.height);
       await page.render({ canvasContext: ctx, viewport }).promise;
     }
+    if (gen !== renderGen) return;
 
     textDiv.innerHTML = "";
     textDiv.style.setProperty("--scale-factor", String(viewport.scale));
     const textContent = await page.getTextContent();
+    if (gen !== renderGen) return;
     const layer = new pdfjsLib.TextLayer({
       textContentSource: textContent,
       container: textDiv,
@@ -77,13 +85,26 @@ async function renderAllPages() {
 async function loadPdf() {
   loading.value = true;
   loadErr.value = null;
+  numPages.value = 0;
   try {
     pdfDoc = await pdfjsLib.getDocument(props.pdfUrl).promise;
+    // Auto-fit PDF width to container so it fills the left pane cleanly
+    try {
+      const firstPage = await pdfDoc.getPage(1);
+      const baseVp = firstPage.getViewport({ scale: 1 });
+      const availW = (containerRef.value?.clientWidth || 620) - 36;
+      if (availW > 200 && baseVp.width > 0) {
+        scale.value = Math.max(0.75, Math.min(1.6, +(availW / baseVp.width).toFixed(2)));
+      }
+    } catch {
+      // Keep default scale
+    }
     numPages.value = pdfDoc.numPages;
+    loading.value = false;
+    await nextTick();
     await renderAllPages();
   } catch (e) {
     loadErr.value = e instanceof Error ? e.message : "Failed to load PDF";
-  } finally {
     loading.value = false;
   }
 }
