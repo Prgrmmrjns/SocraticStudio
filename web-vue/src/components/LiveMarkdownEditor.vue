@@ -100,6 +100,8 @@ function classifyTone(rawTag: string, rawComment: string): { tone: NoteCardTone;
     const proj = pM[1] ? ` · ${pM[1].replace(/^\[\[|\]\]$/g, "")}` : "";
     return { tone: "project", badge: `Project Idea${proj}`, cleaned: c.slice(pM[0].length).trim() };
   }
+  const intM = c.match(/^\*\*Interactive:\*\*\s*/i);
+  if (intM) return { tone: "question", badge: "Interactive", cleaned: c.slice(intM[0].length).replace(/\s*#interactive\b/gi, "").trim() };
   const iM = c.match(/^\*\*(?:Insight|Key|Takeaway):\*\*\s*/i);
   if (iM) return { tone: "insight", badge: "Key Insight", cleaned: c.slice(iM[0].length).trim() };
   if (/critique|red|warning/.test(tag)) return { tone: "critique", badge: "Critique", cleaned: c };
@@ -138,16 +140,30 @@ function parseQuoteCard(block: string): ParsedQuoteCard | null {
   const stripped = lines.map((l) => l.replace(/^>\s?/, ""));
   const first = stripped[0]?.trim() || "";
 
-  const htmlM = first.match(/^!\[\[([^\]|#]+?\.html)(?:\|[^\]]*)?\]\]\s*(?:(?:—|--|-)\s*\*?p\.?\s*(\d+)\*?)?\s*$/i);
-  if (htmlM) {
-    const t = classifyTone("", stripped.slice(1).map((l) => l.trim()).filter(Boolean).join("\n"));
-    return { tone: t.tone, badge: t.badge, page: htmlM[2] ? Number(htmlM[2]) : undefined, comment: t.cleaned, quote: "", htmlAsset: htmlM[1].trim() };
+  const htmlLineIdx = stripped.findIndex((l) =>
+    /!\[\[([^\]|#]+?\.html)(?:\|[^\]]*)?\]\]/i.test(l.trim()),
+  );
+  if (htmlLineIdx !== -1) {
+    const line = stripped[htmlLineIdx].trim();
+    const htmlM = line.match(/!\[\[([^\]|#]+?\.html)(?:\|[^\]]*)?\]\]/i)!;
+    const pageM = line.match(/(?:—|--|-)\s*\*?p\.?\s*(\d+)\*?/i);
+    const fname = htmlM[1].trim().split("/").pop() || htmlM[1].trim();
+    const otherLines = stripped.filter((_, i) => i !== htmlLineIdx).map((l) => l.trim()).filter(Boolean).join("\n");
+    const t = classifyTone("", otherLines);
+    return { tone: t.tone, badge: t.badge, page: pageM ? Number(pageM[1]) : undefined, comment: t.cleaned, quote: "", htmlAsset: fname };
   }
 
-  const figM = first.match(/^!\[\[([^\]|#]+?\.(?:jpg|jpeg|png|webp|gif))(?:\|[^\]]*)?\]\]\s*(?:(?:—|--|-)\s*\*?p\.?\s*(\d+)\*?)?\s*$/i);
-  if (figM) {
-    const t = classifyTone("", stripped.slice(1).map((l) => l.trim()).filter(Boolean).join("\n"));
-    return { tone: t.tone, badge: t.badge, page: figM[2] ? Number(figM[2]) : undefined, comment: t.cleaned, quote: "", imageAsset: figM[1].trim() };
+  const figLineIdx = stripped.findIndex((l) =>
+    /!\[\[([^\]|#]+?\.(?:jpg|jpeg|png|webp|gif))(?:\|[^\]]*)?\]\]/i.test(l.trim()),
+  );
+  if (figLineIdx !== -1) {
+    const line = stripped[figLineIdx].trim();
+    const figM = line.match(/!\[\[([^\]|#]+?\.(?:jpg|jpeg|png|webp|gif))(?:\|[^\]]*)?\]\]/i)!;
+    const pageM = line.match(/(?:—|--|-)\s*\*?p\.?\s*(\d+)\*?/i);
+    const fname = figM[1].trim().split("/").pop() || figM[1].trim();
+    const otherLines = stripped.filter((_, i) => i !== figLineIdx).map((l) => l.trim()).filter(Boolean).join("\n");
+    const t = classifyTone("", otherLines);
+    return { tone: t.tone, badge: t.badge, page: pageM ? Number(pageM[1]) : undefined, comment: t.cleaned, quote: "", imageAsset: fname };
   }
 
   const qM = first.match(/^"([\s\S]+?)"\s*(?:—|--|-)\s*\*?p\.?\s*(\d+)\*?\s*$/);

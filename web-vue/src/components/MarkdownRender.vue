@@ -24,6 +24,43 @@ function renderMarkdownWithKatex(raw: string): string {
   let text = (raw || "").replace(/\$\$([\s\S]+?)\$\$/g, (_, tex: string) => stash(tex, true));
   text = text.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, tex: string) => stash(tex, false));
 
+  // Preserve Obsidian image embeds ![[file.png]] and HTML embeds ![[file.html]] before wikilink parsing
+  const embedSlots: string[] = [];
+  const stashEmbed = (htmlStr: string) => {
+    const idx = embedSlots.length;
+    embedSlots.push(htmlStr);
+    return `@@EMBED_${idx}@@`;
+  };
+
+  text = text.replace(
+    /!\[\[([^\]|#]+?\.(?:jpg|jpeg|png|webp|gif))(?:\|([^\]]*))?\]\]/gi,
+    (_, rawPath: string, alt?: string) => {
+      const fname = rawPath.trim().split("/").pop() || rawPath.trim();
+      const safeAlt = (alt || fname).replace(/"/g, "&quot;");
+      return stashEmbed(
+        `<img src="/api/studio/papers/assets/${encodeURIComponent(fname)}" alt="${safeAlt}" class="my-2 max-h-[400px] w-full rounded-lg border border-[#E2E8F0] bg-white object-contain" />`,
+      );
+    },
+  );
+
+  text = text.replace(
+    /!\[\[([^\]|#]+?\.html)(?:\|([^\]]*))?\]\]/gi,
+    (_, rawPath: string, title?: string) => {
+      const fname = rawPath.trim().split("/").pop() || rawPath.trim();
+      const safeTitle = (title || fname).replace(/"/g, "&quot;");
+      return stashEmbed(
+        `<iframe src="/api/studio/papers/assets/${encodeURIComponent(fname)}" title="${safeTitle}" sandbox="allow-scripts allow-same-origin" class="my-2 h-[420px] w-full rounded-xl border border-[#E2E8F0] bg-white"></iframe>`,
+      );
+    },
+  );
+
+  // Rewrite relative assets/ markdown images to API asset proxy
+  text = text.replace(
+    /!\[([^\]]*)\]\((?:\.?\/)?(?:Wiki\/Papers\/)?assets\/([^)]+)\)/gi,
+    (_, alt: string, fname: string) =>
+      `![${alt}](/api/studio/papers/assets/${encodeURIComponent(fname.trim())})`,
+  );
+
   // Convert [[Target|Alias]] / [[Target]] into clickable links
   text = text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target: string, alias?: string) => {
     const cleanTarget = target.trim();
@@ -36,6 +73,7 @@ function renderMarkdownWithKatex(raw: string): string {
     /<a href="wikilink:\/\/([^"]+)">/g,
     '<a class="wikilink" data-wikilink="$1" href="#wikilink">',
   );
+  html = html.replace(/@@EMBED_(\d+)@@/g, (_, idx: string) => embedSlots[Number(idx)] ?? "");
   html = html.replace(/@@MATH_(\d+)@@/g, (_, idx: string) => mathSlots[Number(idx)] ?? "");
   return html;
 }
