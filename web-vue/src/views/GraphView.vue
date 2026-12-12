@@ -54,13 +54,13 @@ function showToast(msg: string) {
 
 function nodeRadius(n: SimNode): number {
   const deg = n.degree || 1;
-  if (n.kind === "project") return Math.min(14, 7 + Math.sqrt(deg) * 1.4);
-  if (n.kind === "paper") return Math.min(12, 5.5 + Math.sqrt(deg) * 1.2);
-  return Math.min(10, 4 + Math.sqrt(deg) * 0.9);
+  if (n.kind === "project" || n.kind === "chapter") return Math.min(13, 6.5 + Math.sqrt(deg) * 1.1);
+  if (n.kind === "paper") return Math.min(11, 5 + Math.sqrt(deg) * 1.0);
+  return Math.min(9, 3.8 + Math.sqrt(deg) * 0.75);
 }
 
 function nodeColor(n: SimNode): string {
-  if (n.kind === "project") return "#D97706";
+  if (n.kind === "project" || n.kind === "chapter") return "#D97706";
   if (n.kind === "paper") {
     if (n.status === "done") return "#0D9488";
     if (n.status === "reading" || n.status === "socratic") return "#2563EB";
@@ -72,7 +72,8 @@ function nodeColor(n: SimNode): string {
 function buildSimulation(data: GraphResponse) {
   const nodes: SimNode[] = data.nodes.map((n, i) => {
     const angle = (i / Math.max(1, data.nodes.length)) * Math.PI * 2;
-    const r = n.kind === "project" ? 90 : n.kind === "paper" ? 210 + (i % 5) * 28 : 320 + (i % 7) * 24;
+    const isHub = n.kind === "project" || n.kind === "chapter";
+    const r = isHub ? 110 + (i % 3) * 28 : n.kind === "paper" ? 260 + (i % 5) * 32 : 420 + (i % 7) * 28;
     return { ...n, x: Math.cos(angle) * r, y: Math.sin(angle) * r, vx: 0, vy: 0 };
   });
   const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -84,46 +85,74 @@ function buildSimulation(data: GraphResponse) {
     })
     .filter((x): x is { s: SimNode; t: SimNode; raw: GraphEdge } => x !== null);
 
-  // Fast deterministic force relaxation (65 steps)
-  for (let step = 0; step < 65; step++) {
-    const alpha = 1 - step / 65;
+  const degMap = new Map<string, number>();
+  for (const e of edges) {
+    degMap.set(e.s.id, (degMap.get(e.s.id) || 0) + 1);
+    degMap.set(e.t.id, (degMap.get(e.t.id) || 0) + 1);
+  }
+
+  // Numerically stable degree-normalized force relaxation (zero Euler blow-up)
+  for (let step = 0; step < 60; step++) {
+    const alpha = 1 - step / 60;
     for (let i = 0; i < nodes.length; i++) {
       const a = nodes[i];
-      a.vx -= a.x * 0.0028 * alpha;
-      a.vy -= a.y * 0.0028 * alpha;
+      a.vx -= a.x * 0.004 * alpha;
+      a.vy -= a.y * 0.004 * alpha;
       for (let j = i + 1; j < nodes.length; j++) {
         const b = nodes[j];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const d2 = dx * dx + dy * dy + 16;
-        if (d2 > 36000) continue;
-        const f = (380 / d2) * alpha;
-        a.vx -= dx * f;
-        a.vy -= dy * f;
-        b.vx += dx * f;
-        b.vy += dy * f;
+        const d2 = dx * dx + dy * dy + 64;
+        if (d2 > 45000) continue;
+        const f = Math.min(8, (650 / d2) * alpha);
+        a.vx -= dx * f * 0.06;
+        a.vy -= dy * f * 0.06;
+        b.vx += dx * f * 0.06;
+        b.vy += dy * f * 0.06;
       }
     }
     for (const e of edges) {
       const dx = e.t.x - e.s.x;
       const dy = e.t.y - e.s.y;
       const dist = Math.hypot(dx, dy) || 1;
-      const target = 88;
-      const f = ((dist - target) / dist) * 0.055 * alpha;
-      e.s.vx += dx * f;
-      e.s.vy += dy * f;
-      e.t.vx -= dx * f;
-      e.t.vy -= dy * f;
+      const target = 115;
+      const baseF = ((dist - target) / dist) * 0.18 * alpha;
+      const ws = 1 / Math.max(1, degMap.get(e.s.id) || 1);
+      const wt = 1 / Math.max(1, degMap.get(e.t.id) || 1);
+      e.s.vx += dx * baseF * ws;
+      e.s.vy += dy * baseF * ws;
+      e.t.vx -= dx * baseF * wt;
+      e.t.vy -= dy * baseF * wt;
     }
     for (const n of nodes) {
-      n.vx *= 0.82;
-      n.vy *= 0.82;
+      n.vx = Math.max(-24, Math.min(24, n.vx * 0.8));
+      n.vy = Math.max(-24, Math.min(24, n.vy * 0.8));
       n.x += n.vx;
       n.y += n.vy;
     }
   }
+
+  // Center graph around origin
+  if (nodes.length > 0) {
+    let cx = 0;
+    let cy = 0;
+    for (const n of nodes) {
+      cx += n.x;
+      cy += n.y;
+    }
+    cx /= nodes.length;
+    cy /= nodes.length;
+    for (const n of nodes) {
+      n.x -= cx;
+      n.y -= cy;
+    }
+  }
+
   simNodes = nodes;
   simEdges = edges;
+  panX = 0;
+  panY = 0;
+  zoom = 0.65;
   simVersion.value++;
 }
 
@@ -132,7 +161,11 @@ const visibleSet = computed(() => {
   const q = search.value.trim().toLowerCase();
   const set = new Set<string>();
   for (const n of simNodes) {
-    if (kindFilter.value !== "all" && n.kind !== kindFilter.value) continue;
+    if (kindFilter.value === "project") {
+      if (n.kind !== "project" && n.kind !== "chapter") continue;
+    } else if (kindFilter.value !== "all" && n.kind !== kindFilter.value) {
+      continue;
+    }
     if (q && !n.label.toLowerCase().includes(q) && !(n.slug || "").toLowerCase().includes(q)) continue;
     set.add(n.id);
   }
