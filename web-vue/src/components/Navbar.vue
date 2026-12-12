@@ -56,9 +56,6 @@ function reloadPanel() {
         <span class="font-serif-editorial hidden text-sm font-semibold tracking-tight text-[#0F172A] min-[440px]:inline">
           Socratic Studio
         </span>
-        <span class="rounded-full bg-[#ECFDF5] px-1.5 py-0.5 text-[9.5px] font-semibold text-[#047857]">
-          Vue
-        </span>
       </RouterLink>
 
       <nav class="flex items-center rounded-full border border-[#E2E8F0] bg-[#F1F5F9]/85 p-0.5">

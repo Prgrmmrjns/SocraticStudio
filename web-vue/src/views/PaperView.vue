@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
-import { ArrowLeft, Check, Code2, Loader2, Network } from "lucide-vue-next";
+import { ArrowLeft, Check, Code2, FileText, Loader2, Network, StickyNote } from "lucide-vue-next";
 import {
   appendPaperFigureQuote,
   appendPaperQuote,
@@ -35,7 +35,15 @@ const noteDraft = ref("");
 const saving = ref(false);
 const savedFlash = ref(false);
 const rawMode = ref(false);
+const showPdf = ref(localStorage.getItem("socratic:show-pdf") !== "0");
+const showNotes = ref(localStorage.getItem("socratic:show-notes") !== "0");
 const showGraph = ref(localStorage.getItem("socratic:show-local-graph") !== "0");
+const pdfWidthPct = ref(Number(localStorage.getItem("socratic:pdf-width-pct") || "50") || 50);
+const graphHeightPct = ref(Number(localStorage.getItem("socratic:local-graph-pct") || "32") || 32);
+const splitRootRef = ref<HTMLDivElement | null>(null);
+const rightPaneRef = ref<HTMLDivElement | null>(null);
+const draggingH = ref(false);
+const draggingV = ref(false);
 const graphNodes = ref<GraphNode[]>([]);
 const graphEdges = ref<GraphEdge[]>([]);
 const pdfRef = ref<InstanceType<typeof PdfViewer> | null>(null);
@@ -126,9 +134,70 @@ onUnmounted(() => {
 
 watch(() => props.slug, () => void loadPaper());
 
+function togglePdf() {
+  if (showPdf.value && !showNotes.value && !showGraph.value) return;
+  showPdf.value = !showPdf.value;
+  localStorage.setItem("socratic:show-pdf", showPdf.value ? "1" : "0");
+}
+
+function toggleNotes() {
+  if (showNotes.value && !showPdf.value && !showGraph.value) return;
+  showNotes.value = !showNotes.value;
+  localStorage.setItem("socratic:show-notes", showNotes.value ? "1" : "0");
+}
+
 function toggleGraph() {
+  if (showGraph.value && !showPdf.value && !showNotes.value) return;
   showGraph.value = !showGraph.value;
   localStorage.setItem("socratic:show-local-graph", showGraph.value ? "1" : "0");
+}
+
+function resetPdfSplit() {
+  pdfWidthPct.value = 50;
+  localStorage.setItem("socratic:pdf-width-pct", "50");
+}
+
+function resetGraphSplit() {
+  graphHeightPct.value = 32;
+  localStorage.setItem("socratic:local-graph-pct", "32");
+}
+
+function startHorizontalDrag(e: PointerEvent) {
+  e.preventDefault();
+  draggingH.value = true;
+  const onMove = (ev: PointerEvent) => {
+    const rect = splitRootRef.value?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    const pct = Math.max(24, Math.min(76, ((ev.clientX - rect.left) / rect.width) * 100));
+    pdfWidthPct.value = Math.round(pct * 10) / 10;
+  };
+  const onUp = () => {
+    draggingH.value = false;
+    localStorage.setItem("socratic:pdf-width-pct", String(pdfWidthPct.value));
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+  };
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+}
+
+function startVerticalDrag(e: PointerEvent) {
+  e.preventDefault();
+  draggingV.value = true;
+  const onMove = (ev: PointerEvent) => {
+    const rect = rightPaneRef.value?.getBoundingClientRect();
+    if (!rect || rect.height <= 0) return;
+    const pct = Math.max(16, Math.min(68, ((ev.clientY - rect.top) / rect.height) * 100));
+    graphHeightPct.value = Math.round(pct * 10) / 10;
+  };
+  const onUp = () => {
+    draggingV.value = false;
+    localStorage.setItem("socratic:local-graph-pct", String(graphHeightPct.value));
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+  };
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
 }
 
 async function changeStage(next: PaperStage) {
@@ -190,10 +259,42 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
         </h1>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span v-if="toast" class="rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-medium text-[#0F766E] ring-1 ring-[#99F6E4]">
           {{ toast }}
         </span>
+
+        <!-- Panel visibility toggles: PDF · Graph · Notes -->
+        <div class="flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F1F5F9]/85 p-0.5">
+          <button
+            type="button"
+            @click="togglePdf"
+            :class="['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition', showPdf ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]']"
+            title="Show/Hide PDF"
+          >
+            <FileText class="h-3 w-3" />
+            PDF
+          </button>
+          <button
+            type="button"
+            @click="toggleGraph"
+            :class="['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition', showGraph ? 'bg-white text-[#0D9488] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]']"
+            title="Show/Hide Local Graph"
+          >
+            <Network class="h-3 w-3" />
+            Graph
+          </button>
+          <button
+            type="button"
+            @click="toggleNotes"
+            :class="['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition', showNotes ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]']"
+            title="Show/Hide Notes"
+          >
+            <StickyNote class="h-3 w-3" />
+            Notes
+          </button>
+        </div>
+
         <div class="flex items-center rounded-full border border-[#E2E8F0] bg-[#F1F5F9]/85 p-0.5">
           <button
             v-for="s in STAGES"
@@ -211,9 +312,16 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
       </div>
     </div>
 
-    <!-- Split Workspace: PDF (left) + Local Graph & Notes (right) -->
-    <div class="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-2">
-      <div class="min-h-0">
+    <!-- Draggable Split Workspace: PDF (left) + Local Graph & Notes (right) -->
+    <div
+      ref="splitRootRef"
+      :class="['flex min-h-0 flex-1 flex-col lg:flex-row', draggingH ? 'select-none cursor-col-resize' : '']"
+    >
+      <div
+        v-if="showPdf"
+        :style="(showGraph || showNotes) ? { flexBasis: `${pdfWidthPct}%` } : undefined"
+        :class="['min-h-0 min-w-0', (showGraph || showNotes) ? 'shrink-0' : 'flex-1', draggingH ? 'pointer-events-none' : '']"
+      >
         <PdfViewer
           v-if="paper?.has_pdf"
           ref="pdfRef"
@@ -229,16 +337,55 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
         </div>
       </div>
 
-      <div class="flex min-h-0 flex-col gap-2.5">
-        <LocalPaperGraph
-          v-if="showGraph"
-          :slug="slug"
-          :paper-title="paper?.title || slug"
-          :nodes="graphNodes"
-          :edges="graphEdges"
-        />
+      <!-- Draggable Vertical Splitter (PDF <-> Right Pane) -->
+      <div
+        v-if="showPdf && (showGraph || showNotes)"
+        role="separator"
+        aria-orientation="vertical"
+        title="Drag to resize · Double-click to reset"
+        @pointerdown="startHorizontalDrag"
+        @dblclick="resetPdfSplit"
+        class="group hidden w-2.5 shrink-0 cursor-col-resize items-center justify-center lg:flex"
+      >
+        <div :class="['h-12 w-1 rounded-full transition-colors', draggingH ? 'bg-[#0D9488]' : 'bg-[#CBD5E1]/80 group-hover:bg-[#0D9488]']" />
+      </div>
 
-        <div class="flex min-h-0 flex-1 flex-col rounded-2xl border border-[#E2E8F0] bg-white p-3.5">
+      <div
+        v-if="showGraph || showNotes"
+        ref="rightPaneRef"
+        :class="['flex min-h-0 min-w-0 flex-1 flex-col', draggingV ? 'select-none cursor-row-resize' : '', draggingH ? 'pointer-events-none' : '']"
+      >
+        <div
+          v-if="showGraph"
+          :style="showNotes ? { flexBasis: `${graphHeightPct}%` } : undefined"
+          :class="['min-h-[120px] min-w-0', showNotes ? 'shrink-0' : 'flex-1', draggingV ? 'pointer-events-none' : '']"
+        >
+          <LocalPaperGraph
+            :slug="slug"
+            :paper-title="paper?.title || slug"
+            :nodes="graphNodes"
+            :edges="graphEdges"
+            class="h-full"
+          />
+        </div>
+
+        <!-- Draggable Horizontal Splitter (Graph <-> Notes) -->
+        <div
+          v-if="showGraph && showNotes"
+          role="separator"
+          aria-orientation="horizontal"
+          title="Drag to resize · Double-click to reset"
+          @pointerdown="startVerticalDrag"
+          @dblclick="resetGraphSplit"
+          class="group flex h-2.5 shrink-0 cursor-row-resize items-center justify-center"
+        >
+          <div :class="['h-1 w-12 rounded-full transition-colors', draggingV ? 'bg-[#0D9488]' : 'bg-[#CBD5E1]/80 group-hover:bg-[#0D9488]']" />
+        </div>
+
+        <div
+          v-if="showNotes"
+          :class="['flex min-h-0 flex-1 flex-col rounded-2xl border border-[#E2E8F0] bg-white p-3.5', draggingV ? 'pointer-events-none' : '']"
+        >
           <div class="mb-2.5 flex shrink-0 items-center justify-between border-b border-[#F1F5F9] pb-2">
             <div class="flex items-center gap-2">
               <span class="font-serif-editorial text-sm font-semibold text-[#0F172A]">Notes</span>
@@ -253,19 +400,6 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
             </div>
 
             <div class="flex items-center gap-1.5">
-              <button
-                type="button"
-                @click="toggleGraph"
-                :class="[
-                  'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition',
-                  showGraph
-                    ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0D9488]'
-                    : 'border-[#E2E8F0] bg-[#FAFAF8] text-[#475569]',
-                ]"
-              >
-                <Network class="h-3 w-3" />
-                <span>{{ showGraph ? "Hide Graph" : "Graph" }}</span>
-              </button>
               <button
                 type="button"
                 @click="rawMode = !rawMode"
