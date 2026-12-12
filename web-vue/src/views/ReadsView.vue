@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { ArrowRight, FileText, FlaskConical, Loader2, Search, Sparkles, Trash2 } from "lucide-vue-next";
 import {
   deletePaper,
@@ -18,6 +18,7 @@ const TABS = [
 ] as const;
 
 type ReadsTab = (typeof TABS)[number]["id"];
+type SortMode = "default" | "year-desc" | "year-asc" | "title-asc" | "title-desc";
 
 const papers = ref<PaperSummary[]>([]);
 const pulse = ref<SynapticPulseResponse | null>(null);
@@ -26,6 +27,13 @@ const error = ref<string | null>(null);
 const tab = ref<ReadsTab>("to-read");
 const search = ref("");
 const selectedProject = ref("All");
+const sortBy = ref<SortMode>(
+  (localStorage.getItem("socratic:reads-sort") as SortMode) || "default",
+);
+
+watch(sortBy, (val) => {
+  localStorage.setItem("socratic:reads-sort", val);
+});
 
 const { sendToChat } = useAntigravityBridge();
 const suggesting = ref(false);
@@ -113,6 +121,24 @@ const filteredPapers = computed(() => {
       (p.tags || []).some((t) => t.toLowerCase().includes(q))
     );
   });
+
+  const yearNum = (p: PaperSummary) => {
+    const n = Number(p.year);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
+
+  if (sortBy.value === "title-asc") {
+    return [...list].sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
+  }
+  if (sortBy.value === "title-desc") {
+    return [...list].sort((a, b) => b.title.localeCompare(a.title, undefined, { sensitivity: "base" }));
+  }
+  if (sortBy.value === "year-desc") {
+    return [...list].sort((a, b) => yearNum(b) - yearNum(a) || a.title.localeCompare(b.title));
+  }
+  if (sortBy.value === "year-asc") {
+    return [...list].sort((a, b) => (yearNum(a) || 9999) - (yearNum(b) || 9999) || a.title.localeCompare(b.title));
+  }
 
   if (tab.value === "done") {
     return [...list].sort((a, b) => (b.readDate || "").localeCompare(a.readDate || ""));
@@ -260,6 +286,17 @@ function statusPill(status: string) {
           <option v-for="pr in projectOptions" :key="pr" :value="pr">
             {{ pr === "All" ? "All projects" : pr }}
           </option>
+        </select>
+        <select
+          v-model="sortBy"
+          aria-label="Sort papers"
+          class="rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs text-[#334155] focus:border-[#0D9488] focus:outline-none"
+        >
+          <option value="default">Sort: Default</option>
+          <option value="year-desc">Year: Newest first</option>
+          <option value="year-asc">Year: Oldest first</option>
+          <option value="title-asc">Title: A → Z</option>
+          <option value="title-desc">Title: Z → A</option>
         </select>
       </div>
     </div>
