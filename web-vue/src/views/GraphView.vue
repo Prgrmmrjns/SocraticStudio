@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import { ArrowRight, Layers, Loader2, Search, Sparkles, X, ZoomIn, ZoomOut } from "lucide-vue-next";
+import { ArrowRight, Layers, Loader2, Maximize2, Search, Sparkles, X, ZoomIn, ZoomOut } from "lucide-vue-next";
 import {
   fetchGraph,
   fetchMarkdownNote,
@@ -150,10 +150,33 @@ function buildSimulation(data: GraphResponse) {
 
   simNodes = nodes;
   simEdges = edges;
-  panX = 0;
-  panY = 0;
-  zoom = 0.65;
   simVersion.value++;
+}
+
+function fitToWindow() {
+  const canvas = canvasRef.value;
+  if (!canvas || simNodes.length === 0) return;
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (w < 40 || h < 40) return;
+
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const n of simNodes) {
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.y < minY) minY = n.y;
+    if (n.y > maxY) maxY = n.y;
+  }
+  const spanX = Math.max(120, maxX - minX);
+  const spanY = Math.max(120, maxY - minY);
+  const pad = 72;
+  zoom = Math.max(0.22, Math.min(1.4, Math.min((w - pad) / spanX, (h - pad) / spanY)));
+  panX = -((minX + maxX) / 2) * zoom;
+  panY = -((minY + maxY) / 2) * zoom;
+  scheduleDraw();
 }
 
 const visibleSet = computed(() => {
@@ -236,12 +259,27 @@ function draw() {
       ctx.stroke();
     }
 
-    if (zoom > 0.72 || n.id === focusId || n.kind === "project" || (n.degree || 0) >= 6) {
-      ctx.font = `${n.kind === "project" ? "600 11px" : "500 10px"} -apple-system, Inter, sans-serif`;
-      ctx.fillStyle = "#0F172A";
-      ctx.textAlign = "center";
+    const isFocused = n.id === focusId;
+    const isHub = n.kind === "project" || n.kind === "chapter" || (n.degree || 0) >= 18;
+    const showLabel =
+      isFocused ||
+      isHub ||
+      (zoom >= 1.15 && (n.kind === "paper" || (n.degree || 0) >= 8)) ||
+      zoom >= 1.7;
+
+    if (showLabel) {
+      const fontSize = isFocused ? 11.5 : isHub ? 11 : 10;
+      ctx.font = `${isFocused || isHub ? "600" : "500"} ${fontSize}px -apple-system, Inter, sans-serif`;
       const lbl = n.label.length > 26 ? `${n.label.slice(0, 25)}…` : n.label;
-      ctx.fillText(lbl, n.x, n.y + r + 11);
+      const ly = n.y + r + 12;
+      if (isFocused) {
+        const tw = ctx.measureText(lbl).width;
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fillRect(n.x - tw / 2 - 4, ly - 10, tw + 8, 14);
+      }
+      ctx.fillStyle = isFocused ? "#0F172A" : "#334155";
+      ctx.textAlign = "center";
+      ctx.fillText(lbl, n.x, ly);
     }
   }
   ctx.globalAlpha = 1;
@@ -368,7 +406,7 @@ onMounted(async () => {
   } finally {
     loading.value = false;
     await nextTick();
-    scheduleDraw();
+    fitToWindow();
   }
   window.addEventListener("resize", scheduleDraw);
 });
@@ -421,7 +459,10 @@ watch([search, kindFilter], scheduleDraw);
         <span v-if="toast" class="mr-2 rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-medium text-[#0F766E] ring-1 ring-[#99F6E4]">
           {{ toast }}
         </span>
-        <button type="button" @click="zoom = Math.max(0.3, zoom * 0.85); scheduleDraw()" class="rounded-lg p-1.5 text-[#475569] hover:bg-slate-100">
+        <button type="button" @click="fitToWindow" title="Fit graph to window" class="rounded-lg p-1.5 text-[#475569] hover:bg-slate-100">
+          <Maximize2 class="h-3.5 w-3.5" />
+        </button>
+        <button type="button" @click="zoom = Math.max(0.22, zoom * 0.85); scheduleDraw()" class="rounded-lg p-1.5 text-[#475569] hover:bg-slate-100">
           <ZoomOut class="h-3.5 w-3.5" />
         </button>
         <button type="button" @click="zoom = Math.min(2.6, zoom * 1.15); scheduleDraw()" class="rounded-lg p-1.5 text-[#475569] hover:bg-slate-100">
