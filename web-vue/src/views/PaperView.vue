@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
-import { ArrowLeft, Check, Code2, FileText, Loader2, Network, StickyNote } from "lucide-vue-next";
+import { useRouter } from "vue-router";
+import { ArrowLeft, Check, Code2, FileText, Loader2, Network, StickyNote, Trash2 } from "lucide-vue-next";
 import {
   appendPaperFigureQuote,
   appendPaperQuote,
+  deletePaper,
   fetchGraph,
   fetchMarkdownNote,
   fetchPaper,
@@ -20,6 +22,27 @@ import LiveMarkdownEditor from "@/components/LiveMarkdownEditor.vue";
 import LocalPaperGraph from "@/components/LocalPaperGraph.vue";
 
 const props = defineProps<{ slug: string }>();
+const router = useRouter();
+const confirmDelete = ref(false);
+const deletingPaper = ref(false);
+
+async function handleDeleteCurrentPaper() {
+  if (deletingPaper.value) return;
+  if (!confirmDelete.value) {
+    confirmDelete.value = true;
+    setTimeout(() => (confirmDelete.value = false), 3500);
+    return;
+  }
+  deletingPaper.value = true;
+  try {
+    await deletePaper(props.slug);
+    await router.push("/");
+  } catch (e) {
+    showToast(e instanceof Error ? e.message : "Delete failed");
+    deletingPaper.value = false;
+    confirmDelete.value = false;
+  }
+}
 
 const STAGES: Array<{ id: PaperStage; label: string }> = [
   { id: "blank", label: "To-Read" },
@@ -309,6 +332,23 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
             {{ s.label }}
           </button>
         </div>
+
+        <button
+          type="button"
+          :disabled="deletingPaper"
+          @click="handleDeleteCurrentPaper"
+          :title="confirmDelete ? 'Click again to permanently delete note + PDF from laptop' : 'Delete paper & notes from laptop'"
+          :class="[
+            'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition',
+            confirmDelete
+              ? 'border-red-600 bg-red-600 text-white'
+              : 'border-[#E2E8F0] bg-white text-[#64748B] hover:border-red-200 hover:bg-red-50 hover:text-red-600',
+          ]"
+        >
+          <Loader2 v-if="deletingPaper" class="h-3 w-3 animate-spin" />
+          <Trash2 v-else class="h-3 w-3" />
+          <span v-if="confirmDelete">Delete?</span>
+        </button>
       </div>
     </div>
 

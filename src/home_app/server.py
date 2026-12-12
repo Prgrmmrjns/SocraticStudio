@@ -82,6 +82,7 @@ from .vault import (
     VaultCommitRequest,
     append_paper_figure_quote,
     append_paper_quote,
+    delete_paper_completely,
     resolve_paper_asset,
     apply_vault_commit,
     build_knowledge_graph,
@@ -255,6 +256,17 @@ def api_get_paper(slug: str) -> dict[str, Any]:
     if not paper:
         raise HTTPException(status_code=404, detail="Paper not found")
     return {"paper": paper.model_dump()}
+
+
+@app.delete("/api/papers/{slug}")
+def api_delete_paper(slug: str) -> dict[str, Any]:
+    settings = load_settings()
+    try:
+        return delete_paper_completely(settings.vault_path, slug)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @app.post("/api/papers/{slug}/figure-quote")

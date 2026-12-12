@@ -836,6 +836,19 @@ export async function appendPaperFigureQuote(
   return res.json();
 }
 
+export async function deletePaper(
+  slug: string,
+): Promise<{ ok: boolean; slug: string; deleted_files: string[] }> {
+  const res = await fetch(`/api/studio/papers/${encodeURIComponent(slug)}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to delete paper");
+  }
+  return res.json();
+}
+
 export async function addUserHighlight(
   slug: string,
   payload: {

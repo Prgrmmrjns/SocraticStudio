@@ -1320,6 +1320,72 @@ def resolve_paper_asset(vault_path: str | Path, filename: str) -> Path:
     return target
 
 
+def delete_paper_completely(vault_path: str | Path, slug: str) -> dict[str, Any]:
+    """Permanently delete a paper's Markdown note, linked local PDF, curated JSON, and saved assets from disk."""
+    raw_slug = (slug or "").strip()
+    if (
+        not raw_slug
+        or ".." in raw_slug
+        or "/" in raw_slug
+        or "\\" in raw_slug
+        or "\x00" in raw_slug
+        or any(b in raw_slug for b in BLOCKED_SUBSTRINGS)
+    ):
+        raise PermissionError(f"Invalid paper slug: {slug}")
+
+    vault = Path(vault_path).resolve()
+    dirs = resolve_vault_dirs(vault)
+    paper = get_paper(vault, raw_slug)
+    deleted: list[str] = []
+
+    def _remove_if_exists(p: Path) -> None:
+        safe = _assert_safe_path(vault, p)
+        if safe.is_file():
+            safe.unlink()
+            deleted.append(safe.relative_to(vault).as_posix())
+
+    # 1. Linked PDF (only if inside Wiki/Sources and not referenced by another paper)
+    if paper and paper.source_pdf:
+        pdf_path = resolve_paper_pdf_path(vault, paper)
+        if pdf_path and pdf_path.is_file():
+            other_refs = [
+                p for p in list_papers(vault)
+                if p.slug != raw_slug and p.source_pdf and Path(p.source_pdf).name == pdf_path.name
+            ]
+            if not other_refs:
+                _remove_if_exists(pdf_path)
+
+    # 2. Paper Markdown note
+    note_path = (vault / paper.rel_path) if (paper and paper.rel_path) else (dirs["papers"] / f"{raw_slug}.md")
+    _remove_if_exists(note_path)
+
+    # 3. Curated JSON (Wiki/Curated/<slug>.json)
+    curated_path = vault / "Wiki" / "Curated" / f"{raw_slug}.json"
+    _remove_if_exists(curated_path)
+
+    # 4. Saved paper figure/interactive assets (Wiki/Papers/assets/<slug>_*)
+    assets_dir = dirs["papers"] / "assets"
+    safe_prefix = re.sub(r"[^A-Za-z0-9._-]+", "-", raw_slug).strip("-") or raw_slug
+    if assets_dir.is_dir():
+        for asset in sorted(assets_dir.iterdir()):
+            if asset.is_file() and (asset.name.startswith(f"{raw_slug}_") or asset.name.startswith(f"{safe_prefix}_")):
+                _remove_if_exists(asset)
+
+    # 5. Cover images
+    covers_dir = vault / ".obsidian" / "plugins" / "chronicle" / "covers"
+    if covers_dir.is_dir():
+        for ext in (".png", ".jpg", ".jpeg", ".webp"):
+            _remove_if_exists(covers_dir / f"{raw_slug}{ext}")
+
+    _PAPERS_CACHE.clear()
+    _GRAPH_CACHE.clear()
+
+    if not deleted:
+        raise FileNotFoundError(f"No files found for paper: {raw_slug}")
+
+    return {"ok": True, "slug": raw_slug, "deleted_files": deleted}
+
+
 def get_note_backlinks(vault_path: str | Path, rel_path: str) -> dict[str, Any]:
     """Return graph backlinks and outlinks for a workspace Markdown note."""
     vault = Path(vault_path).resolve()

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { ArrowRight, FileText, Loader2, Search, Sparkles } from "lucide-vue-next";
+import { ArrowRight, FileText, Loader2, Search, Sparkles, Trash2 } from "lucide-vue-next";
 import {
+  deletePaper,
   fetchPapers,
   fetchSynapticPulse,
   type PaperSummary,
@@ -29,6 +30,35 @@ const selectedProject = ref("All");
 const { sendToChat } = useAntigravityBridge();
 const suggesting = ref(false);
 const suggestFeedback = ref<string | null>(null);
+const confirmDeleteSlug = ref<string | null>(null);
+const deletingSlug = ref<string | null>(null);
+let confirmDeleteTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function handleDeletePaper(e: Event, slug: string) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (deletingSlug.value) return;
+  if (confirmDeleteSlug.value !== slug) {
+    confirmDeleteSlug.value = slug;
+    if (confirmDeleteTimer) clearTimeout(confirmDeleteTimer);
+    confirmDeleteTimer = setTimeout(() => {
+      if (confirmDeleteSlug.value === slug) confirmDeleteSlug.value = null;
+    }, 3500);
+    return;
+  }
+  confirmDeleteSlug.value = null;
+  deletingSlug.value = slug;
+  try {
+    const res = await deletePaper(slug);
+    papers.value = papers.value.filter((p) => p.slug !== slug);
+    suggestFeedback.value = `Deleted (${res.deleted_files.length} files)`;
+    setTimeout(() => (suggestFeedback.value = null), 2600);
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : "Failed to delete paper";
+  } finally {
+    deletingSlug.value = null;
+  }
+}
 
 async function loadData() {
   loading.value = true;
@@ -251,9 +281,27 @@ function statusPill(status: string) {
             <span :class="['rounded-full px-2 py-0.5 text-[10px] font-semibold', statusPill(p.status).cls]">
               {{ statusPill(p.status).label }}
             </span>
-            <span class="text-[11px] text-[#64748B]">
-              {{ [p.venue, p.year].filter(Boolean).join(" · ") }}
-            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-[#64748B]">
+                {{ [p.venue, p.year].filter(Boolean).join(" · ") }}
+              </span>
+              <button
+                type="button"
+                @click="handleDeletePaper($event, p.slug)"
+                :disabled="deletingSlug === p.slug"
+                :title="confirmDeleteSlug === p.slug ? 'Click again to permanently delete note + PDF from disk' : 'Delete paper & notes from laptop'"
+                :class="[
+                  'inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold transition',
+                  confirmDeleteSlug === p.slug
+                    ? 'bg-red-600 text-white opacity-100'
+                    : 'text-[#94A3B8] opacity-0 hover:bg-red-50 hover:text-red-600 group-hover:opacity-100',
+                ]"
+              >
+                <Loader2 v-if="deletingSlug === p.slug" class="h-3 w-3 animate-spin" />
+                <Trash2 v-else class="h-3 w-3" />
+                <span v-if="confirmDeleteSlug === p.slug">Delete?</span>
+              </button>
+            </div>
           </div>
           <h2 class="font-serif-editorial text-[15px] font-semibold leading-snug text-[#0F172A] group-hover:text-[#0F766E]">
             {{ p.title }}
