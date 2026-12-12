@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from "vue";
+import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { Crop, FlaskConical, Loader2, Quote, Sparkles, ZoomIn, ZoomOut } from "lucide-vue-next";
 import * as pdfjsLib from "pdfjs-dist";
 import { cropPdfRegion } from "@/lib/studioApi";
@@ -38,20 +38,24 @@ const quoteKind = ref<"note" | "insight" | "question" | "critique" | "project">(
 
 let pdfDoc: pdfjsLib.PDFDocumentProxy | null = null;
 let renderGen = 0;
+let suppressScaleWatch = false;
+let pageObserver: IntersectionObserver | null = null;
+const renderedPages = new Set<number>();
+const renderingPages = new Set<number>();
+const defaultPageSize = ref<{ w: number; h: number }>({ w: 612, h: 792 });
 
-async function renderAllPages() {
-  if (!pdfDoc) return;
-  const gen = ++renderGen;
-  await nextTick();
-  const dpr = window.devicePixelRatio || 1;
-  for (let p = 1; p <= pdfDoc.numPages; p++) {
-    if (gen !== renderGen) return;
-    const holder = pageRefs.get(p);
-    if (!holder) continue;
-    const canvas = holder.querySelector("canvas") as HTMLCanvasElement | null;
-    const textDiv = holder.querySelector(".socratic-pdf-text-layer") as HTMLDivElement | null;
-    if (!canvas || !textDiv) continue;
+async function renderPage(p: number, gen: number) {
+  if (!pdfDoc || gen !== renderGen) return;
+  if (renderedPages.has(p) || renderingPages.has(p)) return;
+  const holder = pageRefs.get(p);
+  if (!holder) return;
+  const canvas = holder.querySelector("canvas") as HTMLCanvasElement | null;
+  const textDiv = holder.querySelector(".socratic-pdf-text-layer") as HTMLDivElement | null;
+  if (!canvas || !textDiv) return;
 
+  renderingPages.add(p);
+  try {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const page = await pdfDoc.getPage(p);
     if (gen !== renderGen) return;
     const viewport = page.getViewport({ scale: scale.value });
@@ -81,6 +85,50 @@ async function renderAllPages() {
       viewport,
     });
     await layer.render();
+    renderedPages.add(p);
+  } finally {
+    renderingPages.delete(p);
+  }
+}
+
+async function setupLazyRender() {
+  if (!pdfDoc) return;
+  const gen = ++renderGen;
+  renderedPages.clear();
+  renderingPages.clear();
+  pageObserver?.disconnect();
+  await nextTick();
+
+  const w = Math.round(defaultPageSize.value.w * scale.value);
+  const h = Math.round(defaultPageSize.value.h * scale.value);
+  for (let p = 1; p <= pdfDoc.numPages; p++) {
+    const holder = pageRefs.get(p);
+    if (holder) {
+      holder.style.width = `${w}px`;
+      holder.style.height = `${h}px`;
+    }
+  }
+
+  if (typeof IntersectionObserver !== "undefined" && containerRef.value) {
+    pageObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const p = Number((entry.target as HTMLElement).dataset.page || 0);
+          if (p > 0) void renderPage(p, gen);
+        }
+      },
+      { root: containerRef.value, rootMargin: "700px 0px" },
+    );
+    for (let p = 1; p <= pdfDoc.numPages; p++) {
+      const holder = pageRefs.get(p);
+      if (holder) pageObserver.observe(holder);
+    }
+  }
+
+  // Always render first 2 pages immediately so view is instant
+  for (let p = 1; p <= Math.min(2, pdfDoc.numPages); p++) {
+    void renderPage(p, gen);
   }
 }
 
@@ -88,32 +136,46 @@ async function loadPdf() {
   loading.value = true;
   loadErr.value = null;
   numPages.value = 0;
+  pageObserver?.disconnect();
+  renderedPages.clear();
+  renderingPages.clear();
   try {
-    pdfDoc = await pdfjsLib.getDocument(props.pdfUrl).promise;
+    pdfDoc = await pdfjsLib.getDocument({
+      url: props.pdfUrl,
+      disableRange: true,
+      disableStream: true,
+    }).promise;
     // Auto-fit PDF width to container so it fills the left pane cleanly
     try {
       const firstPage = await pdfDoc.getPage(1);
       const baseVp = firstPage.getViewport({ scale: 1 });
+      defaultPageSize.value = { w: baseVp.width, h: baseVp.height };
       const availW = (containerRef.value?.clientWidth || 620) - 36;
       if (availW > 200 && baseVp.width > 0) {
+        suppressScaleWatch = true;
         scale.value = Math.max(0.75, Math.min(1.6, +(availW / baseVp.width).toFixed(2)));
+        await nextTick();
+        suppressScaleWatch = false;
       }
     } catch {
-      // Keep default scale
+      suppressScaleWatch = false;
     }
     numPages.value = pdfDoc.numPages;
     loading.value = false;
-    await nextTick();
-    await renderAllPages();
+    await setupLazyRender();
   } catch (e) {
+    suppressScaleWatch = false;
     loadErr.value = e instanceof Error ? e.message : "Failed to load PDF";
     loading.value = false;
   }
 }
 
 onMounted(() => void loadPdf());
+onUnmounted(() => pageObserver?.disconnect());
 watch(() => props.pdfUrl, () => void loadPdf());
-watch(scale, () => void renderAllPages());
+watch(scale, () => {
+  if (!suppressScaleWatch) void setupLazyRender();
+});
 
 function setPageRef(p: number, el: unknown) {
   if (el instanceof HTMLElement) pageRefs.set(p, el);
@@ -122,7 +184,10 @@ function setPageRef(p: number, el: unknown) {
 
 function jumpToPage(p: number) {
   const el = pageRefs.get(p);
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (el) {
+    void renderPage(p, renderGen);
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 defineExpose({ jumpToPage });
 
@@ -243,6 +308,7 @@ async function onCropUp(p: number) {
         <div
           v-for="p in numPages"
           :key="p"
+          :data-page="p"
           :ref="(el) => setPageRef(p, el)"
           @mouseup="handleMouseUp(p)"
           @pointerdown="onCropDown(p, $event)"
