@@ -237,7 +237,7 @@ async function onCropUp(p: number) {
         {{ loadErr }}
       </div>
 
-      <div v-else class="mx-auto flex flex-col items-center gap-4">
+      <div v-else class="flex min-w-full w-max flex-col items-center gap-4">
         <div
           v-for="p in numPages"
           :key="p"
