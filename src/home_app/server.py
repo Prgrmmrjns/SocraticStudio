@@ -144,6 +144,10 @@ class PaperFigureQuoteRequest(BaseModel):
     note: str = ""
 
 
+class RevealPathRequest(BaseModel):
+    rel_path: str
+
+
 class PaperStageRequest(BaseModel):
     stage: str
 
@@ -256,6 +260,29 @@ def api_get_paper(slug: str) -> dict[str, Any]:
     if not paper:
         raise HTTPException(status_code=404, detail="Paper not found")
     return {"paper": paper.model_dump()}
+
+
+@app.post("/api/reveal")
+def api_reveal_path(req: RevealPathRequest) -> dict[str, Any]:
+    import subprocess as _sp
+    from .vault import _assert_safe_path
+
+    settings = load_settings()
+    vault = Path(settings.vault_path).resolve()
+    rel = (req.rel_path or "").strip().lstrip("/")
+    if not rel or ".." in rel:
+        raise HTTPException(status_code=400, detail="Invalid relative path")
+    try:
+        target = _assert_safe_path(vault, vault / rel)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    if not target.exists():
+        raise HTTPException(status_code=404, detail=f"Path not found: {rel}")
+    try:
+        _sp.Popen(["open", "-R", str(target)])
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to open Finder: {exc}") from exc
+    return {"ok": True, "rel_path": target.relative_to(vault).as_posix()}
 
 
 @app.delete("/api/papers/{slug}")

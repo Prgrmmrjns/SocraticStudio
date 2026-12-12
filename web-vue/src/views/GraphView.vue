@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import { ArrowRight, Layers, Loader2, Maximize2, Search, Sparkles, X, ZoomIn, ZoomOut } from "lucide-vue-next";
+import { ArrowRight, FolderOpen, Layers, Loader2, Maximize2, Search, Sparkles, X, ZoomIn, ZoomOut } from "lucide-vue-next";
 import {
   fetchGraph,
   fetchMarkdownNote,
+  revealVaultPath,
   runSynthesisMatrix,
   type GraphEdge,
   type GraphNode,
@@ -365,6 +366,23 @@ function onPointerUp() {
   draggingPan = false;
 }
 
+async function handleOpenFolder(relPath?: string | null) {
+  if (!relPath) return;
+  try {
+    await revealVaultPath(relPath);
+    showToast(`Opened folder for ${relPath.split("/").pop()}`);
+  } catch (e) {
+    showToast(e instanceof Error ? e.message : "Could not open folder");
+  }
+}
+
+function onDblClick(e: MouseEvent) {
+  const hit = hitTest(e.clientX, e.clientY);
+  if (hit?.rel_path) {
+    void handleOpenFolder(hit.rel_path);
+  }
+}
+
 function onWheel(e: WheelEvent) {
   e.preventDefault();
   const factor = e.deltaY < 0 ? 1.1 : 0.9;
@@ -483,6 +501,7 @@ watch([search, kindFilter], scheduleDraw);
         @pointerdown="onPointerDown"
         @pointermove="onPointerMove"
         @pointerup="onPointerUp"
+        @dblclick="onDblClick"
         @wheel="onWheel"
         class="h-full w-full flex-1 cursor-grab active:cursor-grabbing"
       />
@@ -506,14 +525,25 @@ watch([search, kindFilter], scheduleDraw);
           </button>
         </div>
 
-        <div v-if="selectedNode.kind === 'paper' && selectedNode.slug" class="mb-3 flex items-center gap-2">
+        <div class="mb-3 flex flex-wrap items-center gap-2">
           <RouterLink
+            v-if="selectedNode.kind === 'paper' && selectedNode.slug"
             :to="`/paper/${encodeURIComponent(selectedNode.slug)}`"
             class="inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0F766E]"
           >
             Open Paper
             <ArrowRight class="h-3.5 w-3.5" />
           </RouterLink>
+          <button
+            v-if="selectedNode.rel_path"
+            type="button"
+            @click="handleOpenFolder(selectedNode.rel_path)"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FAFAF8] px-3 py-1.5 text-xs font-medium text-[#334155] transition hover:border-[#0D9488] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+            :title="`Reveal ${selectedNode.rel_path} in Finder`"
+          >
+            <FolderOpen class="h-3.5 w-3.5" />
+            Open Folder
+          </button>
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto">

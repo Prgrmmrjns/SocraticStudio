@@ -849,6 +849,19 @@ export async function deletePaper(
   return res.json();
 }
 
+export async function revealVaultPath(relPath: string): Promise<{ ok: boolean; rel_path: string }> {
+  const res = await fetch("/api/studio/reveal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rel_path: relPath }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to open folder");
+  }
+  return res.json();
+}
+
 export async function addUserHighlight(
   slug: string,
   payload: {
