@@ -748,7 +748,12 @@ def api_get_pdf(slug: str) -> FileResponse:
     pdf_path = resolve_paper_pdf_path(vault_path, paper)
     if not pdf_path:
         raise HTTPException(status_code=404, detail="PDF file not found")
-    return FileResponse(path=str(pdf_path), media_type="application/pdf", filename=pdf_path.name)
+    return FileResponse(
+        path=str(pdf_path),
+        media_type="application/pdf",
+        filename=pdf_path.name,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/api/papers/{slug}/export-pdf")
