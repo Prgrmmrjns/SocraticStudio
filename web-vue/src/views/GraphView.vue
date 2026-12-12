@@ -55,13 +55,13 @@ function showToast(msg: string) {
 
 function nodeRadius(n: SimNode): number {
   const deg = n.degree || 1;
-  if (n.kind === "project" || n.kind === "chapter") return Math.min(13, 6.5 + Math.sqrt(deg) * 1.1);
+  if (n.kind === "thesis_hub" || n.kind === "project" || n.kind === "chapter") return Math.min(14, 7 + Math.sqrt(deg) * 1.1);
   if (n.kind === "paper") return Math.min(11, 5 + Math.sqrt(deg) * 1.0);
   return Math.min(9, 3.8 + Math.sqrt(deg) * 0.75);
 }
 
 function nodeColor(n: SimNode): string {
-  if (n.kind === "project" || n.kind === "chapter") return "#D97706";
+  if (n.kind === "thesis_hub" || n.kind === "project" || n.kind === "chapter") return "#D97706";
   if (n.kind === "paper") {
     if (n.status === "done") return "#0D9488";
     if (n.status === "reading" || n.status === "socratic") return "#2563EB";
@@ -73,7 +73,7 @@ function nodeColor(n: SimNode): string {
 function buildSimulation(data: GraphResponse) {
   const nodes: SimNode[] = data.nodes.map((n, i) => {
     const angle = (i / Math.max(1, data.nodes.length)) * Math.PI * 2;
-    const isHub = n.kind === "project" || n.kind === "chapter";
+    const isHub = n.kind === "thesis_hub" || n.kind === "project" || n.kind === "chapter";
     const r = isHub ? 110 + (i % 3) * 28 : n.kind === "paper" ? 260 + (i % 5) * 32 : 420 + (i % 7) * 28;
     return { ...n, x: Math.cos(angle) * r, y: Math.sin(angle) * r, vx: 0, vy: 0 };
   });
@@ -186,7 +186,7 @@ const visibleSet = computed(() => {
   const set = new Set<string>();
   for (const n of simNodes) {
     if (kindFilter.value === "project") {
-      if (n.kind !== "project" && n.kind !== "chapter") continue;
+      if (n.kind !== "thesis_hub" && n.kind !== "project" && n.kind !== "chapter") continue;
     } else if (kindFilter.value !== "all" && n.kind !== kindFilter.value) {
       continue;
     }
@@ -261,7 +261,7 @@ function draw() {
     }
 
     const isFocused = n.id === focusId;
-    const isHub = n.kind === "project" || n.kind === "chapter" || (n.degree || 0) >= 18;
+    const isHub = n.kind === "thesis_hub" || n.kind === "project" || n.kind === "chapter" || (n.degree || 0) >= 18;
     const showLabel =
       isFocused ||
       isHub ||

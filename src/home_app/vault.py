@@ -490,12 +490,16 @@ def build_knowledge_graph(vault_path: str | Path) -> dict[str, Any]:
             undirected_pairs.add((min(src, dst), max(src, dst)))
             edges.append({"source": src, "target": dst, "rel": rel})
 
-    # Tier 0 & 1: Dissertation, Chapters, Projects
+    # Tier 0 & 1: Single Dissertation hub + top-level Projects (roll chapter nodes into Dissertation)
+    chapter_ids = {proj.id for proj in projects if proj.kind == "chapter"}
+    diss_node_id = "proj:Dissertation"
     for proj in projects:
-        tier = 0 if proj.kind in ("thesis_hub", "chapter") else 1
+        if proj.kind == "chapter":
+            continue
+        tier = 0 if proj.kind == "thesis_hub" else 1
         add_node(
             f"proj:{proj.id}",
-            proj.id if proj.kind == "chapter" else proj.title,
+            proj.title,
             proj.kind,
             tier,
             rel_path=proj.rel_path,
@@ -523,7 +527,7 @@ def build_knowledge_graph(vault_path: str | Path) -> dict[str, Any]:
         )
 
     # Tier 3: Concepts referenced by papers, chapters, or created in studio
-    proj_ids = {p.id for p in projects}
+    proj_ids = {p.id for p in projects if p.kind != "chapter"}
     for c_name in sorted(existing_concepts):
         add_node(
             f"concept:{c_name}",
@@ -533,12 +537,14 @@ def build_knowledge_graph(vault_path: str | Path) -> dict[str, Any]:
             rel_path=f"{concepts_rel_prefix}/{c_name}.md",
         )
 
-    # Wire edges from Projects & Chapters
+    # Wire edges from Projects & Chapters (chapters roll into the single Dissertation hub)
     for proj in projects:
-        src = f"proj:{proj.id}"
+        src = diss_node_id if proj.kind == "chapter" else f"proj:{proj.id}"
         for link in proj.links:
             short = link.split("/")[-1]
-            if short in proj_ids:
+            if short in chapter_ids:
+                add_edge(src, diss_node_id, "project_link")
+            elif short in proj_ids:
                 add_edge(src, f"proj:{short}", "project_link")
             elif short in paper_slugs:
                 add_edge(src, f"paper:{short}", "cites_paper")
@@ -549,7 +555,9 @@ def build_knowledge_graph(vault_path: str | Path) -> dict[str, Any]:
     for p in papers:
         src = f"paper:{p.slug}"
         for proj_name in p.projects:
-            if proj_name in proj_ids:
+            if proj_name in chapter_ids:
+                add_edge(src, diss_node_id, "belongs_to")
+            elif proj_name in proj_ids:
                 add_edge(src, f"proj:{proj_name}", "belongs_to")
         for c_name in p.concepts:
             if c_name in existing_concepts:
