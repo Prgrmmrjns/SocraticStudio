@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { ArrowRight, Layers, Loader2, Search, Sparkles, X, ZoomIn, ZoomOut } from "lucide-vue-next";
 import {
   fetchGraph,
@@ -35,6 +35,8 @@ const { sendToChat } = useAntigravityBridge();
 
 let simNodes: SimNode[] = [];
 let simEdges: Array<{ s: SimNode; t: SimNode; raw: GraphEdge }> = [];
+const simVersion = ref(0);
+let resizeObserver: ResizeObserver | null = null;
 let zoom = 0.85;
 let panX = 0;
 let panY = 0;
@@ -82,9 +84,9 @@ function buildSimulation(data: GraphResponse) {
     })
     .filter((x): x is { s: SimNode; t: SimNode; raw: GraphEdge } => x !== null);
 
-  // Fast deterministic force relaxation (110 steps)
-  for (let step = 0; step < 110; step++) {
-    const alpha = 1 - step / 110;
+  // Fast deterministic force relaxation (65 steps)
+  for (let step = 0; step < 65; step++) {
+    const alpha = 1 - step / 65;
     for (let i = 0; i < nodes.length; i++) {
       const a = nodes[i];
       a.vx -= a.x * 0.0028 * alpha;
@@ -122,9 +124,11 @@ function buildSimulation(data: GraphResponse) {
   }
   simNodes = nodes;
   simEdges = edges;
+  simVersion.value++;
 }
 
 const visibleSet = computed(() => {
+  void simVersion.value;
   const q = search.value.trim().toLowerCase();
   const set = new Set<string>();
   for (const n of simNodes) {
@@ -319,6 +323,10 @@ async function handleCompareInChat() {
 }
 
 onMounted(async () => {
+  if (canvasRef.value && typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(() => scheduleDraw());
+    resizeObserver.observe(canvasRef.value);
+  }
   loading.value = true;
   try {
     const data = await fetchGraph();
@@ -326,6 +334,7 @@ onMounted(async () => {
     buildSimulation(data);
   } finally {
     loading.value = false;
+    await nextTick();
     scheduleDraw();
   }
   window.addEventListener("resize", scheduleDraw);
@@ -333,6 +342,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   cancelAnimationFrame(rafId);
+  resizeObserver?.disconnect();
   window.removeEventListener("resize", scheduleDraw);
 });
 
