@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from "vue";
-import { Crop, Loader2, Quote, Sparkles, ZoomIn, ZoomOut } from "lucide-vue-next";
+import { Crop, FlaskConical, Loader2, Quote, Sparkles, ZoomIn, ZoomOut } from "lucide-vue-next";
 import * as pdfjsLib from "pdfjs-dist";
 import { cropPdfRegion } from "@/lib/studioApi";
 import CropSketchModal from "./CropSketchModal.vue";
@@ -14,8 +14,10 @@ const props = defineProps<{ slug: string; pdfUrl: string }>();
 const emit = defineEmits<{
   (e: "quote-to-note", payload: { page: number; text: string; comment: string }): void;
   (e: "ask-selection", payload: { page: number; text: string; question: string }): void;
+  (e: "explain-selection", payload: { page: number; text: string }): void;
   (e: "save-figure-note", payload: { page: number; jpegBase64: string; note: string }): void;
   (e: "send-figure-chat", payload: { page: number; jpegBase64: string; note: string }): void;
+  (e: "explain-figure", payload: { page: number; jpegBase64: string; note: string }): void;
 }>();
 
 const containerRef = ref<HTMLDivElement | null>(null);
@@ -269,15 +271,25 @@ async function onCropUp(p: number) {
         class="absolute z-30 rounded-xl border border-[#1E293B] bg-[#0F172A] p-2 text-xs text-white shadow-xl"
         :style="{ left: `${selection.x}px`, top: `${selection.y}px`, minWidth: mode === 'menu' ? '210px' : '300px' }"
       >
-        <div v-if="mode === 'menu'" class="flex items-center gap-1.5">
+        <div v-if="mode === 'menu'" class="flex items-center gap-1">
           <button type="button" @click="mode = 'ask'" class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 hover:bg-white/15">
             <Sparkles class="h-3 w-3 text-[#2DD4BF]" />
-            Ask in Chat
+            Ask
+          </button>
+          <span class="h-3.5 w-px bg-white/20" />
+          <button
+            type="button"
+            @click="if (selection) { emit('explain-selection', { page: selection.page, text: selection.text }); selection = null; }"
+            class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 hover:bg-white/15"
+            title="Build an interactive Lab widget for this passage or equation"
+          >
+            <FlaskConical class="h-3 w-3 text-[#C4B5FD]" />
+            Explain Visually
           </button>
           <span class="h-3.5 w-px bg-white/20" />
           <button type="button" @click="mode = 'quote'" class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 hover:bg-white/15">
             <Quote class="h-3 w-3 text-[#FB923C]" />
-            Quote → Note
+            Quote
           </button>
         </div>
 
@@ -324,6 +336,7 @@ async function onCropUp(p: number) {
       @cancel="pendingCrop = null"
       @save-note="(res) => { emit('save-figure-note', res); pendingCrop = null; }"
       @send-chat="(res) => { emit('send-figure-chat', res); pendingCrop = null; }"
+      @explain-visual="(res) => { emit('explain-figure', res); pendingCrop = null; }"
     />
   </div>
 </template>

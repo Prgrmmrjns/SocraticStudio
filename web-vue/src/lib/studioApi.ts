@@ -20,6 +20,7 @@ export interface PaperSummary {
   has_pdf: boolean;
   rel_path?: string;
   cover_url?: string | null;
+  lab_count?: number;
   notes_markdown: string;
   socratic_summary: string;
 }
@@ -177,6 +178,7 @@ export interface GraphNode {
   firstAuthor?: string;
   cover_url?: string | null;
   has_pdf?: boolean;
+  lab_count?: number;
   degree?: number;
   bridge_score?: number;
   avg_strength?: number;
@@ -1388,6 +1390,27 @@ export async function saveCalendarIcsUrl(url: string): Promise<{
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || "Failed to save calendar feed URL");
+  }
+  return res.json();
+}
+
+export interface LabWidget {
+  id: string;
+  filename: string;
+  title: string;
+  url: string;
+  rel_path: string;
+  updated_at: number;
+  challenge_prompt?: string;
+  challenge_answer?: string;
+}
+
+export async function fetchPaperLabs(slug: string): Promise<{ slug: string; labs: LabWidget[] }> {
+  const res = await fetch(`/api/studio/papers/${encodeURIComponent(slug)}/labs`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch labs (${res.status})`);
   }
   return res.json();
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
-import { BookmarkPlus, Loader2, Pen, Send, Trash2, Undo2, X } from "lucide-vue-next";
+import { BookmarkPlus, FlaskConical, Loader2, Pen, Send, Trash2, Undo2, X } from "lucide-vue-next";
 
 type FigureKind = "note" | "insight" | "question" | "critique" | "project";
 
@@ -17,6 +17,7 @@ const emit = defineEmits<{
   (e: "cancel"): void;
   (e: "save-note", payload: { page: number; jpegBase64: string; note: string }): void;
   (e: "send-chat", payload: { page: number; jpegBase64: string; note: string }): void;
+  (e: "explain-visual", payload: { page: number; jpegBase64: string; note: string }): void;
 }>();
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
@@ -118,6 +119,11 @@ function handleSendChat() {
   busy.value = true;
   emit("send-chat", { page: props.page, jpegBase64: exportJpeg(), note: note.value.trim() });
 }
+
+function handleExplainVisual() {
+  busy.value = true;
+  emit("explain-visual", { page: props.page, jpegBase64: exportJpeg(), note: note.value.trim() });
+}
 </script>
 
 <template>
@@ -175,7 +181,7 @@ function handleSendChat() {
           class="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAF8] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0D9488] focus:bg-white focus:outline-none"
         />
 
-        <div class="flex items-center justify-end gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2">
           <button type="button" @click="emit('cancel')" class="rounded-full border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-slate-50">
             Cancel
           </button>
@@ -188,6 +194,15 @@ function handleSendChat() {
             <Loader2 v-if="busy" class="h-3.5 w-3.5 animate-spin" />
             <BookmarkPlus v-else class="h-3.5 w-3.5" />
             Add to Notes
+          </button>
+          <button
+            type="button"
+            :disabled="busy"
+            @click="handleExplainVisual"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-3.5 py-1.5 text-xs font-semibold text-[#6D28D9] hover:bg-[#EDE9FE]"
+          >
+            <FlaskConical class="h-3.5 w-3.5" />
+            Explain Visually
           </button>
           <button
             type="button"

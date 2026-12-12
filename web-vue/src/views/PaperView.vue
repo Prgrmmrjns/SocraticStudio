@@ -1,7 +1,20 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
-import { ArrowLeft, Check, Code2, FileText, Loader2, Network, StickyNote, Trash2 } from "lucide-vue-next";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import {
+  ArrowLeft,
+  BookOpen,
+  Check,
+  Code2,
+  FileText,
+  FlaskConical,
+  Loader2,
+  Network,
+  StickyNote,
+  Terminal,
+  Trash2,
+  Video,
+} from "lucide-vue-next";
 import {
   appendPaperFigureQuote,
   appendPaperQuote,
@@ -20,8 +33,10 @@ import { useAntigravityBridge } from "@/lib/antigravityBridge";
 import PdfViewer from "@/components/PdfViewer.vue";
 import LiveMarkdownEditor from "@/components/LiveMarkdownEditor.vue";
 import LocalPaperGraph from "@/components/LocalPaperGraph.vue";
+import LabPane from "@/components/LabPane.vue";
 
 const props = defineProps<{ slug: string }>();
+const route = useRoute();
 const router = useRouter();
 const confirmDelete = ref(false);
 const deletingPaper = ref(false);
@@ -59,8 +74,12 @@ const saving = ref(false);
 const savedFlash = ref(false);
 const rawMode = ref(false);
 const showPdf = ref(localStorage.getItem("socratic:show-pdf") !== "0");
+const showLab = ref(route.query.open === "lab" || localStorage.getItem("socratic:show-lab") === "1");
 const showNotes = ref(localStorage.getItem("socratic:show-notes") !== "0");
 const showGraph = ref(localStorage.getItem("socratic:show-local-graph") !== "0");
+const labCount = ref(0);
+const hasRightPane = computed(() => showLab.value || showGraph.value || showNotes.value);
+const showApplyBar = computed(() => stage.value === "socratic" || stage.value === "done");
 const pdfWidthPct = ref(Number(localStorage.getItem("socratic:pdf-width-pct") || "50") || 50);
 const graphHeightPct = ref(Number(localStorage.getItem("socratic:local-graph-pct") || "32") || 32);
 const splitRootRef = ref<HTMLDivElement | null>(null);
@@ -89,6 +108,11 @@ async function loadPaper() {
     fetchGraph().catch(() => null),
   ]);
   paper.value = pRes;
+  labCount.value = pRes.lab_count ?? 0;
+  if (route.query.open === "lab") {
+    showLab.value = true;
+    localStorage.setItem("socratic:show-lab", "1");
+  }
   const rawStatus = pRes.status || "reading";
   stage.value =
     rawStatus === "to-read" || rawStatus === "blank"
@@ -158,19 +182,25 @@ onUnmounted(() => {
 watch(() => props.slug, () => void loadPaper());
 
 function togglePdf() {
-  if (showPdf.value && !showNotes.value && !showGraph.value) return;
+  if (showPdf.value && !showLab.value && !showNotes.value && !showGraph.value) return;
   showPdf.value = !showPdf.value;
   localStorage.setItem("socratic:show-pdf", showPdf.value ? "1" : "0");
 }
 
+function toggleLab() {
+  if (showLab.value && !showPdf.value && !showNotes.value && !showGraph.value) return;
+  showLab.value = !showLab.value;
+  localStorage.setItem("socratic:show-lab", showLab.value ? "1" : "0");
+}
+
 function toggleNotes() {
-  if (showNotes.value && !showPdf.value && !showGraph.value) return;
+  if (showNotes.value && !showPdf.value && !showLab.value && !showGraph.value) return;
   showNotes.value = !showNotes.value;
   localStorage.setItem("socratic:show-notes", showNotes.value ? "1" : "0");
 }
 
 function toggleGraph() {
-  if (showGraph.value && !showPdf.value && !showNotes.value) return;
+  if (showGraph.value && !showPdf.value && !showLab.value && !showNotes.value) return;
   showGraph.value = !showGraph.value;
   localStorage.setItem("socratic:show-local-graph", showGraph.value ? "1" : "0");
 }
@@ -266,6 +296,50 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
   const res = await sendToChat(msg);
   showToast(res === "sent" ? "Sent figure prompt to chat" : "Copied — paste in chat");
 }
+
+async function onExplainSelection(payload: { page: number; text: string }) {
+  showLab.value = true;
+  localStorage.setItem("socratic:show-lab", "1");
+  const title = paper.value?.title || props.slug;
+  const msg = [
+    `Explain Visually — build an interactive Socratic Lab HTML widget for "${title}" (${props.slug}, p. ${payload.page}):`,
+    `Passage/Equation: "${payload.text.slice(0, 380)}"`,
+    `Save it to Wiki/Papers/assets/${props.slug}_<topic>.html and embed a collapsible #interactive card in # Notes.`,
+    `Include: (1) live sliders + concrete 3-number toy example, (2) a "Try to Break It" hands-on challenge with <meta name="socratic-challenge"> and <meta name="socratic-answer">, and (3) a clickable symbol/equation glossary with plain-English pronunciation.`,
+  ].join("\n");
+  const res = await sendToChat(msg);
+  showToast(res === "sent" ? "Opened Lab & requested visual explainer" : "Copied visual prompt — paste in chat");
+}
+
+async function onExplainFigure(payload: { page: number; jpegBase64: string; note: string }) {
+  showLab.value = true;
+  localStorage.setItem("socratic:show-lab", "1");
+  const title = paper.value?.title || props.slug;
+  const msg = [
+    `Explain Visually — build an interactive Socratic Lab HTML widget for the figure on p. ${payload.page} of "${title}" (${props.slug}).`,
+    payload.note ? `Focus: ${payload.note}` : "",
+    `Save it to Wiki/Papers/assets/${props.slug}_p${payload.page}_figure.html and embed a collapsible #interactive card in # Notes.`,
+    `Include: (1) live sliders + concrete 3-number toy example, (2) a "Try to Break It" hands-on challenge with <meta name="socratic-challenge"> and <meta name="socratic-answer">, and (3) a clickable symbol/equation glossary with plain-English pronunciation.`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const res = await sendToChat(msg);
+  showToast(res === "sent" ? "Opened Lab & requested figure explainer" : "Copied figure prompt — paste in chat");
+}
+
+async function handleApplyBridge(kind: "thesis" | "experiment" | "paper_club") {
+  const title = paper.value?.title || props.slug;
+  let msg = "";
+  if (kind === "thesis") {
+    msg = `Apply "${title}" (${props.slug}) to my PhD Dissertation: identify the exact chapter/section in Projects/Dissertation/, draft a crisp Related Work / positioning paragraph in LaTeX (highlighting how it contrasts with my Hybrid Modeling thesis), and suggest where to link it.`;
+  } else if (kind === "experiment") {
+    msg = `Apply "${title}" (${props.slug}) by designing a minimal 20–40 line Python/NumPy toy experiment (using synthetic data) that reproduces its core mechanism or failure mode so I can test and tinker with it directly.`;
+  } else {
+    msg = `Pitch "${title}" (${props.slug}) for The Biomedical AI Paper Club (~/Documents/paper_club): give me a sharp hook, 3 visual demo beats (reusing any Socratic Lab widgets we built), and why biomedical AI practitioners should care.`;
+  }
+  const res = await sendToChat(msg);
+  showToast(res === "sent" ? "Sent Apply prompt to chat" : "Copied Apply prompt — paste in chat");
+}
 </script>
 
 <template>
@@ -287,7 +361,7 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
           {{ toast }}
         </span>
 
-        <!-- Panel visibility toggles: PDF · Graph · Notes -->
+        <!-- Panel visibility toggles: PDF · Lab · Graph · Notes -->
         <div class="flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F1F5F9]/85 p-0.5">
           <button
             type="button"
@@ -297,6 +371,21 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
           >
             <FileText class="h-3 w-3" />
             PDF
+          </button>
+          <button
+            type="button"
+            @click="toggleLab"
+            :class="['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition', showLab ? 'bg-white text-[#6D28D9] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]']"
+            title="Show/Hide Interactive Lab"
+          >
+            <FlaskConical class="h-3 w-3" />
+            Lab
+            <span
+              v-if="labCount > 0"
+              class="rounded-full bg-[#EDE9FE] px-1 text-[9.5px] font-semibold text-[#6D28D9]"
+            >
+              {{ labCount }}
+            </span>
           </button>
           <button
             type="button"
@@ -352,15 +441,49 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
       </div>
     </div>
 
-    <!-- Draggable Split Workspace: PDF (left) + Local Graph & Notes (right) -->
+    <!-- Apply Action Bar (active in Socratic / Done) -->
+    <div
+      v-if="showApplyBar"
+      class="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA]/80 px-3 py-1.5 text-xs"
+    >
+      <span class="font-semibold text-[#0F766E]">Apply this paper:</span>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          @click="handleApplyBridge('thesis')"
+          class="inline-flex items-center gap-1 rounded-full border border-[#99F6E4] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#0F766E] transition hover:bg-[#CCFBF1]/50"
+        >
+          <BookOpen class="h-3 w-3" />
+          Draft Thesis Link / LaTeX
+        </button>
+        <button
+          type="button"
+          @click="handleApplyBridge('experiment')"
+          class="inline-flex items-center gap-1 rounded-full border border-[#99F6E4] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#0F766E] transition hover:bg-[#CCFBF1]/50"
+        >
+          <Terminal class="h-3 w-3" />
+          Design a Toy Experiment
+        </button>
+        <button
+          type="button"
+          @click="handleApplyBridge('paper_club')"
+          class="inline-flex items-center gap-1 rounded-full border border-[#99F6E4] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#0F766E] transition hover:bg-[#CCFBF1]/50"
+        >
+          <Video class="h-3 w-3" />
+          Pitch to Paper Club
+        </button>
+      </div>
+    </div>
+
+    <!-- Draggable Split Workspace: PDF (left) + Lab, Local Graph & Notes (right) -->
     <div
       ref="splitRootRef"
       :class="['flex min-h-0 flex-1 flex-col lg:flex-row', draggingH ? 'select-none cursor-col-resize' : '']"
     >
       <div
         v-if="showPdf"
-        :style="(showGraph || showNotes) ? { flexBasis: `${pdfWidthPct}%` } : undefined"
-        :class="['min-h-0 min-w-0', (showGraph || showNotes) ? 'shrink-0' : 'flex-1', draggingH ? 'pointer-events-none' : '']"
+        :style="hasRightPane ? { flexBasis: `${pdfWidthPct}%` } : undefined"
+        :class="['min-h-0 min-w-0', hasRightPane ? 'shrink-0' : 'flex-1', draggingH ? 'pointer-events-none' : '']"
       >
         <PdfViewer
           v-if="paper?.has_pdf"
@@ -369,8 +492,10 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
           :pdf-url="`/api/studio/papers/${encodeURIComponent(slug)}/pdf`"
           @quote-to-note="onQuoteToNote"
           @ask-selection="onAskSelection"
+          @explain-selection="onExplainSelection"
           @save-figure-note="onSaveFigureNote"
           @send-figure-chat="onSendFigureChat"
+          @explain-figure="onExplainFigure"
         />
         <div v-else class="flex h-full items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white text-xs text-[#64748B]">
           No local PDF linked for this paper yet.
@@ -379,7 +504,7 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
 
       <!-- Draggable Vertical Splitter (PDF <-> Right Pane) -->
       <div
-        v-if="showPdf && (showGraph || showNotes)"
+        v-if="showPdf && hasRightPane"
         role="separator"
         aria-orientation="vertical"
         title="Drag to resize · Double-click to reset"
@@ -391,10 +516,21 @@ async function onSendFigureChat(payload: { page: number; jpegBase64: string; not
       </div>
 
       <div
-        v-if="showGraph || showNotes"
+        v-if="hasRightPane"
         ref="rightPaneRef"
-        :class="['flex min-h-0 min-w-0 flex-1 flex-col', draggingV ? 'select-none cursor-row-resize' : '', draggingH ? 'pointer-events-none' : '']"
+        :class="['flex min-h-0 min-w-0 flex-1 flex-col gap-2', draggingV ? 'select-none cursor-row-resize' : '', draggingH ? 'pointer-events-none' : '']"
       >
+        <div
+          v-if="showLab"
+          :class="['min-h-[260px] min-w-0 overflow-hidden rounded-2xl border border-[#DDD6FE] bg-white shadow-sm', (showGraph || showNotes) ? 'flex-1' : 'h-full flex-1', draggingH || draggingV ? 'pointer-events-none' : '']"
+        >
+          <LabPane
+            :slug="slug"
+            :paper-title="paper?.title || slug"
+            @toast="showToast"
+            @count-change="(c) => (labCount = c)"
+          />
+        </div>
         <div
           v-if="showGraph"
           :style="showNotes ? { flexBasis: `${graphHeightPct}%` } : undefined"

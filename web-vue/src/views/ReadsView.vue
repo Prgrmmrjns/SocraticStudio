@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { ArrowRight, FileText, Loader2, Search, Sparkles, Trash2 } from "lucide-vue-next";
+import { ArrowRight, FileText, FlaskConical, Loader2, Search, Sparkles, Trash2 } from "lucide-vue-next";
 import {
   deletePaper,
   fetchPapers,
@@ -278,9 +278,21 @@ function statusPill(status: string) {
       >
         <div>
           <div class="mb-2 flex items-center justify-between gap-2">
-            <span :class="['rounded-full px-2 py-0.5 text-[10px] font-semibold', statusPill(p.status).cls]">
-              {{ statusPill(p.status).label }}
-            </span>
+            <div class="flex items-center gap-1.5">
+              <span :class="['rounded-full px-2 py-0.5 text-[10px] font-semibold', statusPill(p.status).cls]">
+                {{ statusPill(p.status).label }}
+              </span>
+              <RouterLink
+                v-if="(p.lab_count || 0) > 0"
+                :to="`/paper/${encodeURIComponent(p.slug)}?open=lab`"
+                @click.stop
+                class="inline-flex items-center gap-1 rounded-full bg-[#F5F3FF] px-2 py-0.5 text-[10px] font-semibold text-[#6D28D9] ring-1 ring-[#DDD6FE] transition hover:bg-[#EDE9FE]"
+                title="Open Interactive Lab widgets for this paper"
+              >
+                <FlaskConical class="h-2.5 w-2.5" />
+                Lab · {{ p.lab_count }}
+              </RouterLink>
+            </div>
             <div class="flex items-center gap-1.5">
               <span class="text-[11px] text-[#64748B]">
                 {{ [p.venue, p.year].filter(Boolean).join(" · ") }}

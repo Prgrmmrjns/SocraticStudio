@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import { ArrowRight, FolderOpen, Layers, Loader2, Maximize2, Search, Sparkles, X, ZoomIn, ZoomOut } from "lucide-vue-next";
+import { ArrowRight, FlaskConical, FolderOpen, Layers, Loader2, Maximize2, Search, Sparkles, X, ZoomIn, ZoomOut } from "lucide-vue-next";
 import {
   fetchGraph,
   fetchMarkdownNote,
@@ -533,6 +533,15 @@ watch([search, kindFilter], scheduleDraw);
           >
             Open Paper
             <ArrowRight class="h-3.5 w-3.5" />
+          </RouterLink>
+          <RouterLink
+            v-if="selectedNode.kind === 'paper' && selectedNode.slug && (selectedNode.lab_count || 0) > 0"
+            :to="`/paper/${encodeURIComponent(selectedNode.slug)}?open=lab`"
+            class="inline-flex items-center gap-1 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-3 py-1.5 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#EDE9FE]"
+            title="Open Interactive Lab widgets for this paper"
+          >
+            <FlaskConical class="h-3.5 w-3.5" />
+            Lab · {{ selectedNode.lab_count }}
           </RouterLink>
           <button
             v-if="selectedNode.rel_path"

@@ -131,6 +131,7 @@ class PaperSummary(BaseModel):
     source_pdf: str = ""
     has_pdf: bool = False
     cover_url: str | None = None
+    lab_count: int = 0
     notes_markdown: str = ""
     socratic_summary: str = ""
 
@@ -200,8 +201,8 @@ _PAPERS_CACHE: dict[tuple[Any, ...], list[PaperSummary]] = {}
 _GRAPH_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 
 
-def _dir_md_fingerprint(directory: Path) -> tuple[tuple[str, int, int], ...]:
-    """Fast os.scandir fingerprint (name, mtime_ns, size) for .md files in a directory."""
+def _dir_ext_fingerprint(directory: Path, ext: str) -> tuple[tuple[str, int, int], ...]:
+    """Fast os.scandir fingerprint (name, mtime_ns, size) for files with given suffix."""
     import os as _os
 
     if not directory.is_dir():
@@ -210,13 +211,36 @@ def _dir_md_fingerprint(directory: Path) -> tuple[tuple[str, int, int], ...]:
     try:
         with _os.scandir(directory) as it:
             for e in it:
-                if e.name.endswith(".md") and e.is_file():
+                if e.name.endswith(ext) and e.is_file():
                     st = e.stat()
                     entries.append((e.name, st.st_mtime_ns, st.st_size))
     except OSError:
         return ()
     entries.sort()
     return tuple(entries)
+
+
+def _dir_md_fingerprint(directory: Path) -> tuple[tuple[str, int, int], ...]:
+    return _dir_ext_fingerprint(directory, ".md")
+
+
+_HTML_ASSET_REF_RE = re.compile(r"(?:assets/|/api/papers/assets/)([A-Za-z0-9_.-]+\.html)\b")
+
+
+def _match_paper_html_names(all_html_names: list[str], slug: str, body: str) -> list[str]:
+    """Return sorted unique .html asset filenames belonging to a paper by prefix or note reference."""
+    matched: set[str] = set()
+    prefix_u = f"{slug}_"
+    prefix_d = f"{slug}-"
+    available = set(all_html_names)
+    for name in all_html_names:
+        if name.startswith(prefix_u) or name.startswith(prefix_d):
+            matched.add(name)
+    for m in _HTML_ASSET_REF_RE.finditer(body or ""):
+        fname = m.group(1)
+        if fname in available:
+            matched.add(fname)
+    return sorted(matched)
 
 
 def list_papers(vault_path: str | Path) -> list[PaperSummary]:
@@ -227,14 +251,18 @@ def list_papers(vault_path: str | Path) -> list[PaperSummary]:
     if not papers_dir.exists():
         return []
     concepts_dir = dirs["concepts"]
+    assets_dir = papers_dir / "assets"
+    assets_fp = _dir_ext_fingerprint(assets_dir, ".html")
     cache_key = (
         str(resolved_vault),
         _dir_md_fingerprint(papers_dir),
         _dir_md_fingerprint(concepts_dir),
+        assets_fp,
     )
     cached = _PAPERS_CACHE.get(cache_key)
     if cached is not None:
         return list(cached)
+    all_html_names = [entry[0] for entry in assets_fp]
     covers_dir = vault / ".obsidian" / "plugins" / "chronicle" / "covers"
     cover_manifest = _load_cover_manifest(vault)
     existing_concepts = {c.stem for c in concepts_dir.glob("*.md")} if concepts_dir.exists() else set()
@@ -303,6 +331,7 @@ def list_papers(vault_path: str | Path) -> list[PaperSummary]:
                 source_pdf=source_pdf,
                 has_pdf=pdf_exists,
                 cover_url=cover_url,
+                lab_count=len(_match_paper_html_names(all_html_names, slug, body)),
                 notes_markdown=_extract_section(body, "Notes") or _extract_section(body, "Reading Notes"),
                 socratic_summary=_extract_section(body, "Socratic Dialogue Summary"),
             )
@@ -490,6 +519,7 @@ def build_knowledge_graph(vault_path: str | Path) -> dict[str, Any]:
             firstAuthor=p.firstAuthor,
             cover_url=p.cover_url,
             has_pdf=p.has_pdf,
+            lab_count=p.lab_count,
         )
 
     # Tier 3: Concepts referenced by papers, chapters, or created in studio
@@ -1318,6 +1348,74 @@ def resolve_paper_asset(vault_path: str | Path, filename: str) -> Path:
     if not target.is_file():
         raise FileNotFoundError(f"Asset not found: {clean}")
     return target
+
+
+def list_paper_labs(vault_path: str | Path, slug: str) -> list[dict[str, Any]]:
+    """Discover interactive HTML Lab widgets for a paper (by filename prefix or Markdown reference)."""
+    vault = Path(vault_path).resolve()
+    dirs = resolve_vault_dirs(vault)
+    papers_dir = dirs["papers"]
+    assets_dir = papers_dir / "assets"
+    if not assets_dir.is_dir():
+        return []
+
+    body = ""
+    md_path = papers_dir / f"{slug}.md"
+    if md_path.is_file():
+        try:
+            body = _assert_safe_path(vault, md_path).read_text(encoding="utf-8")
+        except Exception:
+            body = ""
+
+    all_html_names = sorted(p.name for p in assets_dir.glob("*.html") if p.is_file())
+    matched = _match_paper_html_names(all_html_names, slug, body)
+
+    title_re = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+    h1_re = re.compile(r"<h[12][^>]*>(.*?)</h[12]>", re.I | re.S)
+    tag_re = re.compile(r"<[^>]+>")
+    challenge_re = re.compile(
+        r'<meta\s+name=["\']socratic-challenge["\']\s+content=["\']([^"\']+)["\']', re.I
+    )
+    answer_re = re.compile(
+        r'<meta\s+name=["\']socratic-answer["\']\s+content=["\']([^"\']+)["\']', re.I
+    )
+
+    labs: list[dict[str, Any]] = []
+    for fname in matched:
+        try:
+            fpath = _assert_safe_path(vault, assets_dir / fname)
+            head = fpath.read_text(encoding="utf-8", errors="ignore")[:8192]
+        except Exception:
+            continue
+
+        raw_title = ""
+        m = title_re.search(head) or h1_re.search(head)
+        if m:
+            raw_title = re.sub(r"\s+", " ", tag_re.sub("", m.group(1))).strip()
+        if not raw_title:
+            stem = Path(fname).stem
+            for pref in (f"{slug}_", f"{slug}-"):
+                if stem.startswith(pref):
+                    stem = stem[len(pref) :]
+            raw_title = stem.replace("_", " ").replace("-", " ").title()
+
+        cm = challenge_re.search(head)
+        am = answer_re.search(head)
+        st = fpath.stat()
+        labs.append(
+            {
+                "id": Path(fname).stem,
+                "filename": fname,
+                "title": raw_title,
+                "url": f"/api/papers/assets/{fname}",
+                "rel_path": fpath.relative_to(vault).as_posix(),
+                "updated_at": st.st_mtime,
+                "challenge_prompt": cm.group(1).strip() if cm else "",
+                "challenge_answer": am.group(1).strip() if am else "",
+            }
+        )
+    labs.sort(key=lambda item: item["updated_at"], reverse=True)
+    return labs
 
 
 def delete_paper_completely(vault_path: str | Path, slug: str) -> dict[str, Any]:

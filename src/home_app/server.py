@@ -91,6 +91,7 @@ from .vault import (
     get_note_backlinks,
     get_paper,
     link_paper_concept,
+    list_paper_labs,
     list_papers,
     list_projects_and_chapters,
     preview_vault_commit,
@@ -260,6 +261,13 @@ def api_get_paper(slug: str) -> dict[str, Any]:
     if not paper:
         raise HTTPException(status_code=404, detail="Paper not found")
     return {"paper": paper.model_dump()}
+
+
+@app.get("/api/papers/{slug}/labs")
+def api_list_paper_labs(slug: str) -> dict[str, Any]:
+    settings = load_settings()
+    labs = list_paper_labs(settings.vault_path, slug)
+    return {"slug": slug, "labs": labs}
 
 
 @app.post("/api/reveal")
