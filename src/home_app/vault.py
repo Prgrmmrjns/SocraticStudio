@@ -224,7 +224,7 @@ def _dir_md_fingerprint(directory: Path) -> tuple[tuple[str, int, int], ...]:
     return _dir_ext_fingerprint(directory, ".md")
 
 
-_HTML_ASSET_REF_RE = re.compile(r"(?:assets/|/api/papers/assets/)([A-Za-z0-9_.-]+\.html)\b")
+_HTML_ASSET_REF_RE = re.compile(r"([A-Za-z0-9_.-]+\.html)\b")
 
 
 def _match_paper_html_names(all_html_names: list[str], slug: str, body: str) -> list[str]:
@@ -1407,7 +1407,7 @@ def list_paper_labs(vault_path: str | Path, slug: str) -> list[dict[str, Any]]:
                 "id": Path(fname).stem,
                 "filename": fname,
                 "title": raw_title,
-                "url": f"/api/papers/assets/{fname}",
+                "url": f"/api/studio/papers/assets/{fname}",
                 "rel_path": fpath.relative_to(vault).as_posix(),
                 "updated_at": st.st_mtime,
                 "challenge_prompt": cm.group(1).strip() if cm else "",
