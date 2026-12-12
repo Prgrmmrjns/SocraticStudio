@@ -3,6 +3,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import {
   Brain,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   FlaskConical,
   Maximize2,
@@ -41,10 +43,23 @@ const quizSaved = ref(false);
 
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
-const activeLab = computed<LabWidget | null>(() => {
-  if (!labs.value.length) return null;
-  return labs.value.find((l) => l.id === activeId.value) ?? labs.value[0];
+const activeIndex = computed(() => {
+  if (!labs.value.length) return -1;
+  const idx = labs.value.findIndex((l) => l.id === activeId.value);
+  return idx >= 0 ? idx : 0;
 });
+
+const activeLab = computed<LabWidget | null>(() => {
+  if (activeIndex.value < 0) return null;
+  return labs.value[activeIndex.value] ?? null;
+});
+
+function stepLab(delta: number) {
+  if (labs.value.length <= 1) return;
+  const next = (activeIndex.value + delta + labs.value.length) % labs.value.length;
+  activeId.value = labs.value[next].id;
+  quizDrawerOpen.value = false;
+}
 
 async function loadLabs(silent = false) {
   if (!silent) loading.value = true;
@@ -225,6 +240,28 @@ watch(
       </div>
 
       <div v-if="activeLab" class="flex shrink-0 items-center gap-1">
+        <div
+          v-if="labs.length > 1"
+          class="mr-1 inline-flex items-center gap-0.5 rounded-full border border-[#E2E8F0] bg-white px-1 py-0.5 text-[10px] font-semibold text-[#475569]"
+        >
+          <button
+            type="button"
+            @click="stepLab(-1)"
+            class="rounded-full p-0.5 hover:bg-slate-100 hover:text-[#0F172A]"
+            title="Previous Lab widget"
+          >
+            <ChevronLeft class="h-3 w-3" />
+          </button>
+          <span class="px-1 tabular-nums">{{ activeIndex + 1 }}/{{ labs.length }}</span>
+          <button
+            type="button"
+            @click="stepLab(1)"
+            class="rounded-full p-0.5 hover:bg-slate-100 hover:text-[#0F172A]"
+            title="Next Lab widget"
+          >
+            <ChevronRight class="h-3 w-3" />
+          </button>
+        </div>
         <button
           type="button"
           @click="openQuizDrawer"
