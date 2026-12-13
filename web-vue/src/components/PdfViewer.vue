@@ -31,7 +31,7 @@ const pendingCrop = ref<{ page: number; jpegBase64: string } | null>(null);
 const dragBox = ref<{ page: number; x0: number; y0: number; x1: number; y1: number } | null>(null);
 
 // Text selection composer
-const selection = ref<{ page: number; text: string; x: number; y: number } | null>(null);
+const selection = ref<{ page: number; endPage?: number; text: string; x: number; y: number } | null>(null);
 const mode = ref<"menu" | "quote" | "ask">("menu");
 const comment = ref("");
 const quoteKind = ref<"note" | "insight" | "question" | "critique" | "project">("note");
@@ -196,22 +196,48 @@ function jumpToPage(p: number) {
 }
 defineExpose({ jumpToPage });
 
-function handleMouseUp(p: number) {
+function pageFromNode(node: Node | null): number | null {
+  const el = node instanceof HTMLElement ? node : node?.parentElement;
+  const pageHost = el?.closest("[data-page]") as HTMLElement | null;
+  if (!pageHost) return null;
+  const p = Number(pageHost.dataset.page || 0);
+  return p > 0 ? p : null;
+}
+
+function handleContainerMouseUp(e: MouseEvent) {
   if (cropMode.value) return;
+  const targetEl = e.target as HTMLElement | null;
+  if (targetEl?.closest(".socratic-selection-popover")) return;
+
   const sel = window.getSelection();
-  const txt = sel?.toString().trim() || "";
+  const rawTxt = sel?.toString() || "";
+  const txt = rawTxt.replace(/\s*\n+\s*/g, " ").replace(/[ \t]{2,}/g, " ").trim();
   if (!txt || txt.length < 3 || !sel?.rangeCount) {
     selection.value = null;
     return;
   }
-  const rect = sel.getRangeAt(0).getBoundingClientRect();
-  const cRect = containerRef.value?.getBoundingClientRect();
-  if (!cRect) return;
+
+  const range = sel.getRangeAt(0);
+  const cEl = containerRef.value;
+  if (!cEl || !cEl.contains(range.commonAncestorContainer)) {
+    return;
+  }
+
+  const startP = pageFromNode(range.startContainer);
+  const endP = pageFromNode(range.endContainer);
+  const page = startP ?? endP ?? 1;
+  const endPage = endP && endP > page ? endP : undefined;
+
+  const rects = range.getClientRects();
+  const anchorRect = rects.length > 0 ? rects[rects.length - 1] : range.getBoundingClientRect();
+  const cRect = cEl.getBoundingClientRect();
+
   selection.value = {
-    page: p,
+    page,
+    endPage,
     text: txt,
-    x: Math.max(16, Math.min(cRect.width - 260, rect.left - cRect.left)),
-    y: rect.bottom - cRect.top + (containerRef.value?.scrollTop || 0) + 8,
+    x: Math.max(16, Math.min(cRect.width - 280, anchorRect.left - cRect.left + cEl.scrollLeft)),
+    y: anchorRect.bottom - cRect.top + cEl.scrollTop + 8,
   };
   mode.value = "menu";
   comment.value = "";
@@ -300,7 +326,7 @@ async function onCropUp(p: number) {
     </div>
 
     <!-- Scrollable PDF Canvas Stack -->
-    <div ref="containerRef" class="relative flex-1 overflow-auto p-4">
+    <div ref="containerRef" @mouseup="handleContainerMouseUp" class="relative flex-1 overflow-auto p-4">
       <div v-if="loading" class="flex items-center justify-center gap-2 py-12 text-xs text-[#64748B]">
         <Loader2 class="h-4 w-4 animate-spin text-[#0D9488]" />
         Rendering PDF…
@@ -315,7 +341,6 @@ async function onCropUp(p: number) {
           :key="p"
           :data-page="p"
           :ref="(el) => setPageRef(p, el)"
-          @mouseup="handleMouseUp(p)"
           @pointerdown="onCropDown(p, $event)"
           @pointermove="onCropMove(p, $event)"
           @pointerup="onCropUp(p)"
@@ -339,9 +364,12 @@ async function onCropUp(p: number) {
       <!-- Selection Popover -->
       <div
         v-if="selection"
-        class="absolute z-30 rounded-xl border border-[#1E293B] bg-[#0F172A] p-2 text-xs text-white shadow-xl"
-        :style="{ left: `${selection.x}px`, top: `${selection.y}px`, minWidth: mode === 'menu' ? '210px' : '300px' }"
+        class="socratic-selection-popover absolute z-30 rounded-xl border border-[#1E293B] bg-[#0F172A] p-2 text-xs text-white shadow-xl"
+        :style="{ left: `${selection.x}px`, top: `${selection.y}px`, minWidth: mode === 'menu' ? '230px' : '300px' }"
       >
+        <div v-if="selection.endPage" class="mb-1 flex items-center justify-between text-[10px] text-[#94A3B8]">
+          <span>Multi-page selection · p. {{ selection.page }}–{{ selection.endPage }}</span>
+        </div>
         <div v-if="mode === 'menu'" class="flex items-center gap-1">
           <button type="button" @click="mode = 'ask'" class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 hover:bg-white/15">
             <Sparkles class="h-3 w-3 text-[#2DD4BF]" />
